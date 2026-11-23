@@ -239,35 +239,15 @@
             <div class="flex items-center gap-1 md:gap-2 p-0.5 md:p-2 bg-highlight rounded border border-divider opacity-90">
               <SkillTypeMark :type="uniqueSkillData?.type" size="slot" own />
               <div class="flex-1 min-w-0">
-                <div class="text-[9px] md:text-sm text-ink-soft truncate mb-0.5">{{ hero?.unique_skill || '---' }}</div>
+                <div class="flex items-center gap-1 min-w-0 mb-0.5">
+                  <div class="text-[9px] md:text-sm text-ink-soft truncate">{{ hero?.unique_skill || '---' }}</div>
+                  <GunryakuMark v-if="uniqueChanges.changes.length" :changes="uniqueChanges.changes" testid="gunryaku-mark-unique" />
+                </div>
                 <BriefDescription v-if="uniqueSkillData?.brief_description" :text="uniqueSkillData.brief_description" :vars="uniqueSkillData.vars" class="hidden md:block text-[7px] md:text-[11px] italic text-ink-soft" />
               </div>
             </div>
           </template>
-          <div v-if="uniqueSkillData" class="text-xs space-y-2">
-            <div class="flex justify-between items-start">
-              <div class="font-bold text-focus flex flex-col">
-                <span>{{ uniqueSkillData.type }}</span>
-                <span v-if="uniqueSkillData.activation_rate" class="text-[10px] text-gray-500 mt-0.5">
-                  發動機率 {{ formatRate(uniqueSkillData.activation_rate) }}
-                </span>
-              </div>
-              <div class="flex items-center gap-1 scale-90 origin-top-right">
-                <span class="text-[10px] text-gray-400">滿級</span>
-                <el-switch v-model="isMaxLevel" size="small" />
-              </div>
-            </div>
-            <SkillDescription
-              :description="uniqueSkillData.description"
-              :commander-description="uniqueSkillData.commander_description"
-              :is-max-level="isMaxLevel"
-              :vars="uniqueSkillData.vars"
-            />
-            <div v-if="uniqueSkillData.target" class="text-xs text-gray-400 italic mt-2">目標: {{ uniqueSkillData.target }}</div>
-            <div v-if="uniqueSkillData.tags?.length" class="flex flex-wrap gap-1 mt-2">
-              <span v-for="tag in uniqueSkillData.tags" :key="tag" class="text-[10px] bg-blue-50 text-blue-600 px-1.5 py-0.5 rounded border border-blue-100">{{ tag }}</span>
-            </div>
-          </div>
+          <SkillDetail v-if="uniqueSkillData" :skill="uniqueSkillData" v-model:max-level="isMaxLevel" :changes="uniqueChanges" />
           <div v-else class="text-xs text-gray-500">
             <p>此武將的專屬固有戰法（資料庫中未找到詳細資訊）。</p>
           </div>
@@ -313,7 +293,10 @@
               </div>
 
               <div class="flex-1 min-w-0">
-                <div v-if="skill1" class="text-[9px] md:text-sm font-bold text-ink truncate mb-0.5">{{ skill1.name }}</div>
+                <div v-if="skill1" class="flex items-center gap-1 min-w-0 mb-0.5">
+                  <div class="text-[9px] md:text-sm font-bold text-ink truncate">{{ skill1.name }}</div>
+                  <GunryakuMark v-if="slotChanges(1).changes.length" :changes="slotChanges(1).changes" testid="gunryaku-mark-1" />
+                </div>
                 <div v-else class="text-[9px] md:text-sm text-ink-mute mb-0.5">習得</div>
                 <BriefDescription v-if="skill1?.brief_description" :text="skill1.brief_description" :vars="skill1.vars" class="hidden md:block text-[7px] md:text-[11px] italic text-ink-soft" />
               </div>
@@ -322,30 +305,7 @@
               </el-button>
             </div>
           </template>
-          <div v-if="skill1" class="text-xs space-y-2">
-            <div class="flex justify-between items-start">
-              <div class="font-bold text-focus flex flex-col">
-                <span>{{ skill1.type }}</span>
-                <span v-if="skill1.activation_rate" class="text-[10px] text-gray-500 mt-0.5">
-                  發動機率 {{ formatRate(skill1.activation_rate) }}
-                </span>
-              </div>
-              <div class="flex items-center gap-1 scale-90 origin-top-right">
-                <span class="text-[10px] text-gray-400">滿級</span>
-                <el-switch v-model="isMaxLevel" size="small" />
-              </div>
-            </div>
-            <SkillDescription
-              :description="skill1.description"
-              :commander-description="skill1.commander_description"
-              :is-max-level="isMaxLevel"
-              :vars="skill1.vars"
-            />
-            <div v-if="skill1.target" class="text-xs text-gray-400 italic mt-2">目標: {{ skill1.target }}</div>
-            <div v-if="skill1.tags?.length" class="flex flex-wrap gap-1 mt-2">
-              <span v-for="tag in skill1.tags" :key="tag" class="text-[10px] bg-blue-50 text-blue-600 px-1.5 py-0.5 rounded border border-blue-100">{{ tag }}</span>
-            </div>
-          </div>
+          <SkillDetail v-if="skill1" :skill="skill1" v-model:max-level="isMaxLevel" :changes="slotChanges(1)" />
         </el-popover>
 
         <!-- Learnable Slot 2 -->
@@ -388,7 +348,10 @@
               </div>
 
               <div class="flex-1 min-w-0">
-                <div v-if="skill2" class="text-[9px] md:text-sm font-bold text-ink truncate mb-0.5">{{ skill2.name }}</div>
+                <div v-if="skill2" class="flex items-center gap-1 min-w-0 mb-0.5">
+                  <div class="text-[9px] md:text-sm font-bold text-ink truncate">{{ skill2.name }}</div>
+                  <GunryakuMark v-if="slotChanges(2).changes.length" :changes="slotChanges(2).changes" testid="gunryaku-mark-2" />
+                </div>
                 <div v-else class="text-[9px] md:text-sm text-ink-mute mb-0.5">習得</div>
                 <BriefDescription v-if="skill2?.brief_description" :text="skill2.brief_description" :vars="skill2.vars" class="hidden md:block text-[7px] md:text-[11px] italic text-ink-soft" />
               </div>
@@ -397,30 +360,7 @@
               </el-button>
             </div>
           </template>
-          <div v-if="skill2" class="text-xs space-y-2">
-            <div class="flex justify-between items-start">
-              <div class="font-bold text-focus flex flex-col">
-                <span>{{ skill2.type }}</span>
-                <span v-if="skill2.activation_rate" class="text-[10px] text-gray-500 mt-0.5">
-                  發動機率 {{ formatRate(skill2.activation_rate) }}
-                </span>
-              </div>
-              <div class="flex items-center gap-1 scale-90 origin-top-right">
-                <span class="text-[10px] text-gray-400">滿級</span>
-                <el-switch v-model="isMaxLevel" size="small" />
-              </div>
-            </div>
-            <SkillDescription
-              :description="skill2.description"
-              :commander-description="skill2.commander_description"
-              :is-max-level="isMaxLevel"
-              :vars="skill2.vars"
-            />
-            <div v-if="skill2.target" class="text-xs text-gray-400 italic mt-2">目標: {{ skill2.target }}</div>
-            <div v-if="skill2.tags?.length" class="flex flex-wrap gap-1 mt-2">
-              <span v-for="tag in skill2.tags" :key="tag" class="text-[10px] bg-blue-50 text-blue-600 px-1.5 py-0.5 rounded border border-blue-100">{{ tag }}</span>
-            </div>
-          </div>
+          <SkillDetail v-if="skill2" :skill="skill2" v-model:max-level="isMaxLevel" :changes="slotChanges(2)" />
         </el-popover>
       </div>
     </div>
@@ -440,19 +380,20 @@ import { freePointsTotal as computeFreePoints } from '../lib/freePoints'
 import { PropType, ref, watch, computed, onMounted, onBeforeUnmount } from 'vue'
 import { Plus, Close, InfoFilled, Sort } from '@element-plus/icons-vue'
 import HeroCard from './HeroCard.vue'
-import SkillDescription from './SkillDescription.vue'
+import SkillDetail from './SkillDetail.vue'
+import GunryakuMark from './GunryakuMark.vue'
 import BriefDescription from './BriefDescription.vue'
 import SkillTypeMark from './SkillTypeMark.vue'
 import BingxueSection from './BingxueSection.vue'
 import GunryakuSection from './GunryakuSection.vue'
-import { GUNRYAKU, isGunryakuHero } from '../lib/gunryaku'
+import { GUNRYAKU, isGunryakuHero, skillChanges } from '../lib/gunryaku'
 import StatsEditorDialog from './StatsEditorDialog.vue'
 import type { BingxueActive } from '../composables/useLineups'
 import type { GameSeasonSlotMark } from '../lib/gameSeasonMisfits'
 import { Hero, Skill, Trait, useData } from '../composables/useData'
 import { useTemplateParser } from '../composables/useTemplateParser'
 
-import { TRANSPARENT_GIF, formatRate as _formatRate, getTraitColor } from '../constants/gameData'
+import { TRANSPARENT_GIF, getTraitColor } from '../constants/gameData'
 import { TRAIT_UNLOCK } from '../constants/traits'
 
 const props = defineProps({
@@ -495,7 +436,6 @@ const isMaxLevel = ref(true)
 const dragOverSlot = ref<number | null>(null)
 const draggingSlot = ref<number | null>(null)
 
-const formatRate = (rateStr: string | undefined) => _formatRate(rateStr, isMaxLevel.value)
 
 const uniqueSkillData = computed(() => {
   if (!props.hero?.unique_skill) return null
@@ -542,6 +482,9 @@ const showGunryaku = computed(() =>
   isGunryakuHero(props.hero?.name_jp) && (props.gameSeason === GUNRYAKU.season.id || props.gunryaku.length > 0))
 
 const slotSkill = (slot: 1 | 2): Skill | null | undefined => (slot === 1 ? props.skill1 : props.skill2)
+/** What the 時勢武英 picks change on the own skill and on each taught one (marked on the row, listed in the detail). */
+const uniqueChanges = computed(() => skillChanges(props.gunryaku, uniqueSkillData.value, true))
+const slotChanges = (slot: 1 | 2) => skillChanges(props.gunryaku, slotSkill(slot), false)
 
 // New picks from the dialog. A 拓印 special picked goes into a slot of this hero; one dropped leaves its slot. The
 // parent keeps the pick and the slot together on every skill write (lib/lineup.ts setRoleSkill).

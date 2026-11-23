@@ -10,6 +10,19 @@ export interface GunryakuOption {
   text: string
   /** Team COST it adds (提格). */
   cost?: number
+  /** How it changes a skill of its hero, for the skill's text (site-owned: data/gunryaku_skill.yaml). */
+  skill?: GunryakuSkillMod
+}
+
+export interface GunryakuSkillMod {
+  /** The hero's own skill, or the two taught ones. */
+  of: 'own' | 'taught'
+  /** Only a skill of this type; absent: any. */
+  type?: string
+  /** It changes the 大將 effect. */
+  part?: 'commander'
+  /** Activation rate, percentage points, added at max level. */
+  rate?: number
 }
 
 export interface GunryakuSkill {
@@ -36,7 +49,8 @@ export interface GunryakuTable {
   skills: Record<string, GunryakuSkill>
 }
 
-export const GUNRYAKU: GunryakuTable = table
+// The build checks the shape (script/build_gunryaku.py); JSON types its string unions as string.
+export const GUNRYAKU = table as GunryakuTable
 
 export type GunryakuKind = 'special' | 'normal'
 
@@ -118,3 +132,34 @@ export function syncTuoPicks(heroKey: string | null | undefined, picks: readonly
 /** The picks' names as the engine reads them (zh-hant), in order. */
 export const gunryakuNames = (picks: readonly number[], data: GunryakuTable = GUNRYAKU): string[] =>
   picks.map((id) => data.skills[id]?.name ?? data.options[id]?.name).filter((n): n is string => !!n)
+
+/** A pick that changes a skill: its option and how. */
+export interface SkillChange {
+  id: number
+  name: string
+  name_jp: string
+  text: string
+  commander: boolean
+  rate: number
+}
+
+/**
+ * What the hero's picks change on one of its skills: `own` for its own skill, else a taught one. A pick counts when it
+ * names that kind of skill and, if it names a type, the skill is of that type. `rate`: the points the picks add.
+ */
+export function skillChanges(picks: readonly number[], skill: { type?: string } | null | undefined, own: boolean, data: GunryakuTable = GUNRYAKU): { rate: number; changes: SkillChange[] } {
+  if (!skill) return { rate: 0, changes: [] }
+  const changes = picks.flatMap((id): SkillChange[] => {
+    const o = data.options[id]
+    const mod = o?.skill
+    if (!o || !mod || mod.of !== (own ? 'own' : 'taught') || (mod.type && mod.type !== skill.type)) return []
+    return [{ id, name: o.name, name_jp: o.name_jp, text: o.text, commander: mod.part === 'commander', rate: mod.rate ?? 0 }]
+  })
+  return { rate: changes.reduce((sum, c) => sum + c.rate, 0), changes }
+}
+
+/** A shown rate ("40%") raised by `points`, capped at 100%; the rate as is when it is not one percentage. */
+export function raisedRate(rate: string, points: number): string {
+  const m = /^(\d+(?:\.\d+)?)%$/.exec(rate.trim())
+  return m && points ? `${Math.min(100, Number(m[1]) + points)}%` : rate
+}
