@@ -104,15 +104,21 @@ export interface Hero {
 
 import heroesData from '../../.build/heroes.json'
 import skillsData from '../../.build/skills.json'
+import { GUNRYAKU } from '../lib/gunryaku'
 import statusesData from '../../.build/statuses.json'
 import bingxueData from '../../.build/bingxue.json'
 
 const heroes = ref<Hero[]>(heroesData && Array.isArray(heroesData) ? (heroesData as unknown as Hero[]) : [])
-const skills = ref<Skill[]>(skillsData && Array.isArray(skillsData) ? (skillsData as unknown as Skill[]) : [])
+// The PK3 拓印 skills are not catalog rows (the engine reads skills.json); their rows come with the 時勢武英 table.
+const skills = ref<Skill[]>([...(skillsData && Array.isArray(skillsData) ? (skillsData as unknown as Skill[]) : []), ...gunryakuSkillRows()])
 const statuses = ref<Record<string, any>>(statusesData || {})
 const bingxue = ref<Record<string, BingxueOption>>(
   (bingxueData as Record<string, BingxueOption>) || {}
 )
+
+function gunryakuSkillRows(): Skill[] {
+  return Object.values(GUNRYAKU.skills).map((s) => s.row as unknown as Skill)
+}
 
 export function useData() {
   return { heroes, skills, statuses, bingxue }

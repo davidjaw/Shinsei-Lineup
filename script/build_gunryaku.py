@@ -1,10 +1,15 @@
 """PK3 時勢武英 table for the 配將 front end: data/gunryaku.yaml (vendored from the engine) -> .build/gunryaku.json.
 
 Keyed the way saves are: heroes and skills by their JP catalog key (.build/heroes.json, .build/skills.json), options by
-cfg id. Only the options some hero lists are kept, with the text the picker shows. Fails when a name does not resolve,
-so a table change that the catalog has not caught up with stops the build.
+cfg id. Only the options some hero lists are kept, with the text the picker shows.
+
+The 拓印 skills are not catalog rows (engine supervisor, 2026-11-23: every name in skills.json is an engine skill, so they
+stay out of it). Each one's row is derived here from its base's row (and the base's Japanese from .build/ja.json, so this
+runs after build_ja_overlay.py) under its own name, cfg id and learner; the front ends add these rows to their catalog.
+Fails when a name does not resolve, so a table change the catalog has not caught up with stops the build.
 """
 
+import copy
 import json
 import sys
 
@@ -13,11 +18,12 @@ import yaml
 from paths import BUILD_DIR, DATA_DIR, HEROES_JSON, SKILLS_JSON
 
 SOURCE = DATA_DIR / "gunryaku.yaml"
+JA_JSON = BUILD_DIR / "ja.json"
 OUT = BUILD_DIR / "gunryaku.json"
 
 
-def jp_keys(path):
-    return {row["name"]: row.get("name_jp") or row["name"] for row in json.loads(path.read_text("utf-8"))}
+def by_name(path):
+    return {row["name"]: row for row in json.loads(path.read_text("utf-8"))}
 
 
 def resolve(table, name, kind):
@@ -26,9 +32,18 @@ def resolve(table, name, kind):
     return table[name]
 
 
+def tuo_row(base, cfg_id, row, learner_key):
+    out = copy.deepcopy(base)
+    out.update(name=row["name"], name_jp=row["ja"], cfg_id=cfg_id, learner=learner_key, source_hero="", unique_hero="",
+               is_unique=False, is_teachable=False, is_fixed=False, is_event_skill=False)
+    return out
+
+
 def main():
     src = yaml.safe_load(SOURCE.read_text("utf-8"))
-    heroes, skills = jp_keys(HEROES_JSON), jp_keys(SKILLS_JSON)
+    heroes, skills = by_name(HEROES_JSON), by_name(SKILLS_JSON)
+    ja_skills = json.loads(JA_JSON.read_text("utf-8")).get("skills", {}) if JA_JSON.exists() else {}
+    key = lambda row: row.get("name_jp") or row["name"]
     picked = {i for h in src["heroes"].values() for i in h["special"] + h["normal"]}
     rows = {}
     for cfg_id, row in src["rows"].items():
@@ -37,20 +52,24 @@ def main():
         if not row.get("text"):
             sys.exit(f"[gunryaku] option {cfg_id} {row['name']} is picked but has no text")
         rows[str(cfg_id)] = {"name": row["name"], "name_jp": row.get("ja") or row["name"], "text": row["text"], **({"cost": row["cost"]} if row.get("cost") else {})}
-    tuo = {
-        str(cfg_id): {
+    tuo = {}
+    for cfg_id, row in src["skills"].items():
+        base = resolve(skills, row["base"], "skill")
+        learner = key(resolve(heroes, row["learner"], "hero"))
+        ja = ja_skills.get(row["base"])
+        tuo[str(cfg_id)] = {
             "name": row["name"],
-            "name_jp": resolve(skills, row["name"], "skill"),
-            "base": resolve(skills, row["base"], "skill"),
-            "learner": resolve(heroes, row["learner"], "hero"),
+            "name_jp": row["ja"],
+            "base": key(base),
+            "learner": learner,
+            "row": tuo_row(base, cfg_id, row, learner),
+            **({"ja": {**ja, "name": row["ja"]}} if ja else {}),
         }
-        for cfg_id, row in src["skills"].items()
-    }
     out = {
         "season": {k: src["season"][k] for k in ("id", "starts", "ends")},
         "pick": src["pick"],
         "values_source": src["values_source"],
-        "heroes": {resolve(heroes, name, "hero"): {"special": h["special"], "normal": h["normal"]} for name, h in src["heroes"].items()},
+        "heroes": {key(resolve(heroes, name, "hero")): {"special": h["special"], "normal": h["normal"]} for name, h in src["heroes"].items()},
         "options": rows,
         "skills": tuo,
     }

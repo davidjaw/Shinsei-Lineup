@@ -3,6 +3,7 @@
 import { describe, expect, it } from 'vitest'
 import heroesData from '../../.build/heroes.json'
 import skillsData from '../../.build/skills.json'
+import { GUNRYAKU } from './gunryaku'
 import type { Hero, Skill } from '../composables/useData'
 import type { Lineup, RoleData } from '../composables/useLineups'
 import {
@@ -10,7 +11,7 @@ import {
 } from './gameSeasonMisfits'
 
 const heroes = heroesData as unknown as Hero[]
-const skills = skillsData as unknown as Skill[]
+const skills = [...(skillsData as unknown as Skill[]), ...Object.values(GUNRYAKU.skills).map((s) => s.row as unknown as Skill)]
 const hero = (name: string): Hero => heroes.find((h) => h.name === name)!
 const skill = (name: string): Skill => skills.find((s) => s.name === name)!
 

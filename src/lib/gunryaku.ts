@@ -19,6 +19,10 @@ export interface GunryakuSkill {
   base: string
   /** JP key of the one hero that may carry it. */
   learner: string
+  /** Its catalog row: its base's, under its own name, cfg id and learner (it is not in skills.json). */
+  row: Record<string, unknown>
+  /** Its base's Japanese overlay entry under its own name, when the base has one. */
+  ja?: Record<string, unknown>
 }
 
 export interface GunryakuTable {

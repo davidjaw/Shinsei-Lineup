@@ -12,7 +12,7 @@ import { clearHeroSlot, conflictingSkills, mayCarry, setRoleSkill } from './line
 import { hydrateShareableTeam, makeSerializer } from './lineupSerialize'
 
 const H = heroesData as unknown as Hero[]
-const S = skillsData as unknown as Skill[]
+const S = [...(skillsData as unknown as Skill[]), ...Object.values(GUNRYAKU.skills).map((s) => s.row as unknown as Skill)]
 const hero = (jp: string) => H.find((h) => h.name_jp === jp)!
 const skill = (jp: string) => S.find((s) => s.name_jp === jp)!
 const SOGO = '十河一存'
