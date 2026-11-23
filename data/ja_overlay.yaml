@@ -104,6 +104,10 @@ skills:
   磐石眈眈: {slots: {1: base_reduction, 2: stack_bonus}}
   軍神: {slots: {1: stack_trigger_chance, 2: dmg_bonus_per_stack, 3: max_stack, 4: max_stack_dmg_bonus}}
   千軍辟易: {slots: {1: dmg_rate, 2: 威壓_chance}}
+  # PK3 拓印戰法: the base skill's text and slots.
+  千軍辟易·拓: {slots: {1: dmg_rate, 2: 威壓_chance}}
+  亂世戰華·拓: {slots: {1: blade_dmg_rate, 2: scheme_dmg_rate}}
+  所向披靡·拓: {slots: {1: "1", 2: dmg_rate}}
   # {2}: game8 「一揆発動後の1ターン」.
   一切皆空: {slots: {1: rebellion_damage_rate, 2: "1", 3: commander_damage_bonus, 4: recovery_rate}}
   天下御免: {slots: {1: extra_dmg_rate, 2: steal_duration, 3: stat_absorb, 4: lea_steal, 5: commander_dmg_rate}}
