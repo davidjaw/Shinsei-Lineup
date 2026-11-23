@@ -40,6 +40,7 @@ data/*
 !data/ja_overlay.yaml
 !data/game_seasons.json
 # PK3 時勢武英 table, vendored from the engine (script/build_gunryaku.py).
+!data/gunryaku_skill.yaml
 !data/gunryaku.yaml
 # Refactor: cfg-pipeline manual files + version archive are committed.
 !data/source_corrections.yaml

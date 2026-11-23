@@ -6,6 +6,7 @@ cfg id. Only the options some hero lists are kept, with the text the picker show
 The 拓印 skills are not catalog rows (engine supervisor, 2026-11-23: every name in skills.json is an engine skill, so they
 stay out of it). Each one's row is derived here from its base's row (and the base's Japanese from .build/ja.json, so this
 runs after build_ja_overlay.py) under its own name, cfg id and learner; the front ends add these rows to their catalog.
+An option that changes a skill of its hero carries `skill` (data/gunryaku_skill.yaml, site-owned).
 Fails when a name does not resolve, so a table change the catalog has not caught up with stops the build.
 """
 
@@ -18,6 +19,8 @@ import yaml
 from paths import BUILD_DIR, DATA_DIR, HEROES_JSON, SKILLS_JSON
 
 SOURCE = DATA_DIR / "gunryaku.yaml"
+SKILL_MODS = DATA_DIR / "gunryaku_skill.yaml"
+MOD_KEYS = {"of", "type", "part", "rate"}
 JA_JSON = BUILD_DIR / "ja.json"
 OUT = BUILD_DIR / "gunryaku.json"
 
@@ -45,6 +48,15 @@ def main():
     ja_skills = json.loads(JA_JSON.read_text("utf-8")).get("skills", {}) if JA_JSON.exists() else {}
     key = lambda row: row.get("name_jp") or row["name"]
     picked = {i for h in src["heroes"].values() for i in h["special"] + h["normal"]}
+    mods = yaml.safe_load(SKILL_MODS.read_text("utf-8")) or {}
+    for cfg_id, mod in mods.items():
+        if cfg_id not in picked or cfg_id in src["skills"]:
+            sys.exit(f"[gunryaku] skill change {cfg_id} is not a picked option")
+        if mod.get("of") not in ("own", "taught") or set(mod) - MOD_KEYS:
+            sys.exit(f"[gunryaku] skill change {cfg_id} has a bad shape: {mod}")
+        # The rate is the site's reading of the engine's text: a text that no longer says it stops the build.
+        if mod.get("rate") and f"+{mod['rate']} %" not in (src["rows"][cfg_id].get("text") or ""):
+            sys.exit(f"[gunryaku] skill change {cfg_id}: rate {mod['rate']} is not in the engine's text {src['rows'][cfg_id].get('text')!r}")
     rows = {}
     for cfg_id, row in src["rows"].items():
         if cfg_id not in picked:
@@ -52,7 +64,7 @@ def main():
         if not row.get("text"):
             sys.exit(f"[gunryaku] option {cfg_id} {row['name']} is picked but has no text")
         troop = (row.get("fold") or {}).get("troop_level")
-        rows[str(cfg_id)] = {"name": row["name"], "name_jp": row.get("ja") or row["name"], "text": row["text"], **({"cost": row["cost"]} if row.get("cost") else {}), **({"troop_level": troop} if troop else {})}
+        rows[str(cfg_id)] = {"name": row["name"], "name_jp": row.get("ja") or row["name"], "text": row["text"], **({"cost": row["cost"]} if row.get("cost") else {}), **({"troop_level": troop} if troop else {}), **({"skill": mods[cfg_id]} if cfg_id in mods else {})}
     tuo = {}
     for cfg_id, row in src["skills"].items():
         base = resolve(skills, row["base"], "skill")

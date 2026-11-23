@@ -1,0 +1,16 @@
+# How a PK3 時勢武英 pick changes a skill of its hero, for 配將's skill text. Site-owned (the engine's data/gunryaku.yaml is
+# vendored and has only the pick texts); read from those texts, Lv10 as shown. script/build_gunryaku.py adds each entry to
+# its option in .build/gunryaku.json as `skill`, and fails on an id the table does not pick.
+#   of:   own (the hero's own skill) | taught (the two taught skills)
+#   type: only a skill of this type (skills.json `type`); absent: any type
+#   part: commander when the pick changes the 大將 effect
+#   rate: activation rate, percentage points, added to the max-level rate
+24502: {of: own, type: 主動, rate: 4}  # 領悟: 自帶主動戰法發動率 +4 %
+24517: {of: own, type: 突擊, rate: 4}  # 修行: 自帶突擊戰法發動率 +4 %
+24508: {of: taught, type: 主動, rate: 2}  # 鑽研: 非自帶主動戰法發動率 +2 %
+24511: {of: own}  # 自省: a conditional +30 %, shown as text
+24509: {of: own}  # 雙騎
+24514: {of: own}  # 風度
+24520: {of: own}  # 順勢
+24523: {of: own}  # 信念
+24524: {of: own, part: commander}  # 並進
