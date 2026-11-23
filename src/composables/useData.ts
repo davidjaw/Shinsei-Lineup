@@ -29,6 +29,8 @@ export interface Skill {
   vars?: Record<string, SkillVar | number>;
   source_hero?: string;
   unique_hero?: string;
+  // A PK3 拓印 skill's one hero (JP key): only it may carry the skill (../lib/gunryaku.ts).
+  learner?: string;
   is_unique?: boolean;
   is_teachable?: boolean;
   is_fixed?: boolean;

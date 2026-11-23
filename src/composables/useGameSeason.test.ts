@@ -79,18 +79,18 @@ afterEach(() => {
 })
 
 describe('the preference', () => {
-  it('defaults to PK, the newest season, and marks nothing then', async () => {
+  it('defaults to PK3, the newest 劇本, and marks nothing then', async () => {
     seed(null)
     const app = await load()
-    expect(app.gameSeason.value).toBe('PK')
-    expect(app.gameSeasons).toEqual(['S1', 'S2', 'S3', 'PK'])
+    expect(app.gameSeason.value).toBe('PK3')
+    expect(app.gameSeasons).toEqual(['S1', 'S2', 'S3', 'PK1', 'PK2', 'PK3'])
     expect(app.misfits.value).toEqual([])
   })
 
-  it('is kept on its own key, and an unknown stored value falls back to PK', async () => {
+  it('is kept on its own key, and an unknown stored value falls back to PK3', async () => {
     seed('S9')
     const app = await load()
-    expect(app.gameSeason.value).toBe('PK')
+    expect(app.gameSeason.value).toBe('PK3')
     app.switchGameSeason('S2', false)
     await Promise.resolve()
     expect(localStorage.getItem(GAME_SEASON_KEY)).toBe('S2')
@@ -176,7 +176,8 @@ describe('switching season', () => {
     seed('PK')
     const app = await load()
     expect(app.misfitsUnder('S1')).toHaveLength(5)
-    expect(app.gameSeason.value).toBe('PK')
+    // A PK stored before PK had 劇本 reads as the latest one.
+    expect(app.gameSeason.value).toBe('PK3')
     expect(app.misfits.value).toEqual([])
   })
 

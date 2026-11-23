@@ -7,7 +7,10 @@ import heroesData from '../../.build/heroes.json'
 import skillsData from '../../.build/skills.json'
 import { isEquippableSkillType } from '../constants/gameData'
 import type { Hero, Skill } from '../composables/useData'
-import { GAME_SEASON_UNIVERSAL_HEROES, GAME_SEASONS, gameSeasonOffered, gameSeasonsOf, latestGameSeason, type GameSeasonTable } from './gameSeason'
+import {
+  GAME_SEASON_UNIVERSAL_HEROES, GAME_SEASONS, currentPick, gameSeasonOffered, gameSeasonPicks, gameSeasonPool, gameSeasonsOf, latestGameSeason,
+  scenarioOffered, type GameSeasonTable,
+} from './gameSeason'
 
 const heroes = heroesData as unknown as Hero[]
 const skills = skillsData as unknown as Skill[]
@@ -18,10 +21,29 @@ const skill = (name: string) => skills.find((s) => s.name === name)!
 const hero = (name: string) => heroes.find((h) => h.name === name)!
 
 describe('the game-season table', () => {
-  it('has the four ruled seasons, oldest first, and an undecided value outside them', () => {
+  it('has the four ruled card pools, oldest first, PK picked by its 劇本, and an undecided value outside them', () => {
     expect(GAME_SEASONS.order).toEqual(['S1', 'S2', 'S3', 'PK'])
     expect(GAME_SEASONS.order).not.toContain(GAME_SEASONS.undecided)
-    expect(latestGameSeason()).toBe('PK')
+    expect(gameSeasonPicks()).toEqual(['S1', 'S2', 'S3', 'PK1', 'PK2', 'PK3'])
+    expect(latestGameSeason()).toBe('PK3')
+    expect(gameSeasonPool('PK2')).toBe('PK')
+    expect(gameSeasonPool('S3')).toBe('S3')
+  })
+
+  it('reads a stored pick as the picker has it now: PK as PK3, an unknown one as none', () => {
+    expect(currentPick('PK')).toBe('PK3')
+    expect(currentPick('PK1')).toBe('PK1')
+    expect(currentPick('S2')).toBe('S2')
+    expect(currentPick('S9')).toBeNull()
+    expect(currentPick(null)).toBeNull()
+  })
+
+  it('binds each scenario skill to a 劇本 the picker has, and to a skill of the catalog', () => {
+    const keys = new Set(skills.map(keyOf))
+    for (const [key, pick] of Object.entries(GAME_SEASONS.scenarioSkills ?? {})) {
+      expect(keys.has(key), key).toBe(true)
+      expect(gameSeasonPicks(), key).toContain(pick)
+    }
   })
 
   it('names every hero of the catalog, and no key the catalog does not know', () => {
@@ -131,5 +153,14 @@ describe('what a season offers', () => {
   it('in the real catalog: S1 offers the 133 S1 heroes, PK every hero', () => {
     const count = (selected: string) => heroes.filter((h) => gameSeasonOffered(seasons.hero(h), selected)).length
     expect([count('S1'), count('S2'), count('S3'), count('PK')]).toEqual([133, 141, 149, 167])
+    expect([count('PK1'), count('PK2'), count('PK3')]).toEqual([167, 167, 167])
+  })
+
+  it('offers a skill bound to one 劇本 there only (PK1\'s 甲斐弓騎兵·拓, PK3\'s 拓印), any other skill as its pool says', () => {
+    expect(scenarioOffered('甲斐弓騎兵・拓', 'PK1')).toBe(true)
+    expect(scenarioOffered('甲斐弓騎兵・拓', 'PK3')).toBe(false)
+    expect(scenarioOffered('縦横馳突・拓', 'PK3')).toBe(true)
+    expect(scenarioOffered('縦横馳突・拓', 'PK2')).toBe(false)
+    expect(scenarioOffered('縦横馳突', 'PK2')).toBe(true)
   })
 })

@@ -3,14 +3,64 @@
 // without ordering hazards.
 
 import type { Lineup, RoleData } from '../composables/useLineups'
+import type { Skill } from '../composables/useData'
+import { skillIdentity, syncTuoPicks, tuoSkill } from './gunryaku'
 
-/** Clear a slot the way its ✕ button does (LineupSlot.removeHero): the hero with its 戰法, 突破 and 兵學. */
+export type SkillSlot = 1 | 2
+export type TeamRole = 'main' | 'vice1' | 'vice2'
+
+/** The six learned-skill slots in the order the builder fills them. */
+export const SKILL_SLOT_SEQUENCE: readonly { r: TeamRole; s: SkillSlot }[] = [
+  { r: 'main', s: 1 }, { r: 'main', s: 2 },
+  { r: 'vice1', s: 1 }, { r: 'vice1', s: 2 },
+  { r: 'vice2', s: 1 }, { r: 'vice2', s: 2 },
+]
+
+const skillKey = (skill: Skill | null | undefined): string | undefined => skill?.name_jp || skill?.name
+
+/** Whether `role` may carry `skill`: a 拓印 skill only on its own hero. */
+export const mayCarry = (role: RoleData, skill: Skill | null | undefined): boolean => {
+  const tuo = tuoSkill(skillKey(skill))
+  return !tuo || role.hero?.name_jp === tuo.learner
+}
+
+/** The 拓印 picks follow the slots: a 拓印 skill in a slot is its hero's special pick (replacing the other special),
+ *  and one no longer in a slot is no pick. The engine needs both together. */
+export const syncTuoPick = (role: RoleData): void => {
+  role.gunryaku = syncTuoPicks(role.hero?.name_jp, role.gunryaku ?? [], [role.skill1, role.skill2].map(skillKey))
+}
+
+/** Puts `skill` (or nothing) into a learned-skill slot, keeping the 拓印 pick with it. Every skill write goes here. */
+export const setRoleSkill = (role: RoleData, slot: SkillSlot, skill: Skill | null): void => {
+  if (slot === 1) role.skill1 = skill
+  else role.skill2 = skill
+  syncTuoPick(role)
+}
+
+/** Names of the skills in a duplicate 兵種 or 陣法 group (only one of each may be active per team), and of a 拓印
+ *  skill with its base on the same team (the two count as one skill). */
+export const conflictingSkills = (team: Lineup): Set<string> => {
+  const buckets: Record<string, string[]> = { '兵種': [], '陣法': [] }
+  const same = new Map<string, string[]>()
+  for (const { r, s } of SKILL_SLOT_SEQUENCE) {
+    const skill = s === 1 ? team[r].skill1 : team[r].skill2
+    if (!skill) continue
+    buckets[skill.type]?.push(skill.name)
+    const id = skillIdentity(skillKey(skill)!)
+    same.set(id, [...(same.get(id) ?? []), skill.name])
+  }
+  const tuoPairs = [...same.values()].filter((names) => new Set(names).size > 1)
+  return new Set([...Object.values(buckets), ...tuoPairs].filter((names) => names.length > 1).flat())
+}
+
+/** Clear a slot the way its ✕ button does (LineupSlot.removeHero): the hero with its 戰法, 突破, 兵學 and 時勢武英. */
 export const clearHeroSlot = (role: RoleData): void => {
   role.hero = null
   role.skill1 = null
   role.skill2 = null
   role.breakthrough = 0
   role.bingxue = { direction: null, major: null, minors: [] }
+  role.gunryaku = []
 }
 
 /** Deep-clone a Lineup so callers can mutate the snapshot without aliasing

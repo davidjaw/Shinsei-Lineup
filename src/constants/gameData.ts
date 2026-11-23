@@ -72,11 +72,12 @@ export interface ShareableBingxue {
   n: { n: string; l: number }[]
 }
 
+// `<p>_gr`: PK3 時勢武英 picks, cfg ids (../lib/gunryaku.ts); absent when none, so a lineup without them encodes as before.
 export interface ShareableLineup {
   name?: string
-  m?: string; m_s1?: string; m_s2?: string; m_st?: any; m_bt?: number; m_bx?: ShareableBingxue
-  v1?: string; v1_s1?: string; v1_s2?: string; v1_st?: any; v1_bt?: number; v1_bx?: ShareableBingxue
-  v2?: string; v2_s1?: string; v2_s2?: string; v2_st?: any; v2_bt?: number; v2_bx?: ShareableBingxue
+  m?: string; m_s1?: string; m_s2?: string; m_st?: any; m_bt?: number; m_bx?: ShareableBingxue; m_gr?: number[]
+  v1?: string; v1_s1?: string; v1_s2?: string; v1_st?: any; v1_bt?: number; v1_bx?: ShareableBingxue; v1_gr?: number[]
+  v2?: string; v2_s1?: string; v2_s2?: string; v2_st?: any; v2_bt?: number; v2_bx?: ShareableBingxue; v2_gr?: number[]
 }
 
 // v3 envelope — wraps teams under a named group so multi-group payloads can

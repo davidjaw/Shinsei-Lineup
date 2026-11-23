@@ -154,7 +154,7 @@ import { useInventory } from '../composables/useInventory'
 import { MAX_TEAMS_PER_GROUP } from '../types/group'
 import TeamPreviewCard from '../components/preview/TeamPreviewCard.vue'
 import type { Group } from '../types/group'
-import { isEmptyTeam, type Lineup } from '../composables/useLineups'
+import { computeTeamCost, isEmptyTeam, type Lineup } from '../composables/useLineups'
 
 const router = useRouter()
 const dialogs = useDialogs()
@@ -194,10 +194,7 @@ const remainingSlots = (g: Group): number =>
   visibleTeams(g).length === 0 ? PLACEHOLDER_ROW_COUNT : 0
 
 const groupCost = (g: Group): number =>
-  g.teams.reduce((sum, t) => sum +
-    (t.main.hero?.cost ?? 0) +
-    (t.vice1.hero?.cost ?? 0) +
-    (t.vice2.hero?.cost ?? 0), 0)
+  g.teams.reduce((sum, t) => sum + computeTeamCost(t), 0)
 
 const onAddGroup = () => {
   const idx = addGroup()

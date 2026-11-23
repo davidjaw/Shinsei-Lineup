@@ -1,4 +1,4 @@
-// The game season the lineup page offers (S1, S2, S3, PK; ../lib/gameSeason.ts): this device's preference, kept the
+// The game season the lineup page offers (S1, S2, S3, PK1, PK2, PK3; ../lib/gameSeason.ts): this device's preference, kept the
 // way nobunaga.catalogMode is (./useInventory.ts) and never in a save, a share, a cloud row or any table (the paid
 // site reads the same cloud data). It only narrows what the pickers offer and marks what does not fit; the catalog
 // (useData) stays whole. Default: the newest season, so nothing changes for someone who never picks one.
@@ -7,7 +7,7 @@
 // that would leave something out lets the page ask first (clear and switch, keep and switch, or cancel). Switching
 // the group asks nothing: its own misfits are simply marked.
 import { computed, ref, watch } from 'vue'
-import { GAME_SEASONS, latestGameSeason } from '../lib/gameSeason'
+import { currentPick, gameSeasonPicks, latestGameSeason } from '../lib/gameSeason'
 import { clearGameSeasonMisfits, gameSeasonMisfits, gameSeasonOffer, type GameSeasonMisfit } from '../lib/gameSeasonMisfits'
 import { useData } from './useData'
 import { useGroupPersistence } from './useGroupPersistence'
@@ -15,10 +15,10 @@ import { useLineups } from './useLineups'
 
 const GAME_SEASON_KEY = 'nobunaga.gameSeason'
 
+/** The stored pick as the picker has it now (a stored PK reads as PK3), else the latest. */
 function readStoredGameSeason(): string {
   try {
-    const stored = localStorage.getItem(GAME_SEASON_KEY)
-    return stored && GAME_SEASONS.order.includes(stored) ? stored : latestGameSeason()
+    return currentPick(localStorage.getItem(GAME_SEASON_KEY)) ?? latestGameSeason()
   } catch {
     return latestGameSeason()
   }
@@ -61,7 +61,7 @@ function switchGameSeason(season: string, clearing: boolean): void {
 export function useGameSeason() {
   return {
     gameSeason,
-    gameSeasons: GAME_SEASONS.order,
+    gameSeasons: gameSeasonPicks(),
     offer,
     misfits,
     misfitCounts,

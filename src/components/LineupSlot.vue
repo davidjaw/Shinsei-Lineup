@@ -206,6 +206,15 @@
         </el-tooltip>
       </div>
 
+      <!-- 時勢武英 (PK3, a boosted hero only): shown under PK3, or elsewhere while picks are kept (marked) -->
+      <GunryakuSection
+        v-if="hero && showGunryaku"
+        :hero="hero"
+        :picks="gunryaku"
+        :off="gameSeasonMark?.gunryaku ? gameSeason : null"
+        @update="updateGunryaku"
+      />
+
       <!-- Bingxue (only when hero) -->
       <div v-if="hero">
         <BingxueSection
@@ -435,6 +444,8 @@ import SkillDescription from './SkillDescription.vue'
 import BriefDescription from './BriefDescription.vue'
 import SkillTypeMark from './SkillTypeMark.vue'
 import BingxueSection from './BingxueSection.vue'
+import GunryakuSection from './GunryakuSection.vue'
+import { GUNRYAKU, isGunryakuHero } from '../lib/gunryaku'
 import StatsEditorDialog from './StatsEditorDialog.vue'
 import type { BingxueActive } from '../composables/useLineups'
 import type { GameSeasonSlotMark } from '../lib/gameSeasonMisfits'
@@ -453,6 +464,8 @@ const props = defineProps({
   stats: Object as PropType<any>,
   breakthrough: { type: Number, default: 0 },
   bingxue: { type: Object as PropType<BingxueActive>, default: () => ({ direction: null, major: null, minors: [] }) },
+  // PK3 時勢武英 picks, cfg ids (../lib/gunryaku.ts).
+  gunryaku: { type: Array as PropType<number[]>, default: () => [] },
   focusedSkillSlot: Number as PropType<number | null>,
   isSwapSource: { type: Boolean, default: false },
   swapModeActive: { type: Boolean, default: false },
@@ -497,6 +510,7 @@ const emit = defineEmits([
   'update:stats',
   'update:breakthrough',
   'update:bingxue',
+  'update:gunryaku',
   'open-hero-select',
   'open-skill-select',
   'skill-drop',
@@ -517,9 +531,33 @@ const removeHero = () => {
   emit('update:skill2', null)
   emit('update:breakthrough', 0)
   emit('update:bingxue', { direction: null, major: null, minors: [] })
+  emit('update:gunryaku', [])
   // Parent flushes localStorage after the v-model writes above; the 800ms
   // autosave debounce would otherwise lose this delete on an immediate F5.
   emit('hero-removed')
+}
+
+// 時勢武英: offered under its 劇本 (PK3); outside it a slot shows only picks already made, marked as off-season.
+const showGunryaku = computed(() =>
+  isGunryakuHero(props.hero?.name_jp) && (props.gameSeason === GUNRYAKU.season.id || props.gunryaku.length > 0))
+
+const slotSkill = (slot: 1 | 2): Skill | null | undefined => (slot === 1 ? props.skill1 : props.skill2)
+
+// New picks from the dialog. A 拓印 special picked goes into a slot of this hero; one dropped leaves its slot. The
+// parent keeps the pick and the slot together on every skill write (lib/lineup.ts setRoleSkill).
+const updateGunryaku = (next: number[]) => {
+  const tuoOf = (ids: readonly number[]) => ids.find((id) => id in GUNRYAKU.skills)
+  const before = tuoOf(props.gunryaku)
+  const after = tuoOf(next)
+  emit('update:gunryaku', next)
+  if (before === after) return
+  if (before !== undefined) {
+    for (const slot of [1, 2] as const) {
+      if (slotSkill(slot)?.name_jp === GUNRYAKU.skills[before].name_jp) emit(slot === 1 ? 'update:skill1' : 'update:skill2', null)
+    }
+  }
+  const skill = after === undefined ? null : skills.value.find((s) => s.name_jp === GUNRYAKU.skills[after].name_jp)
+  if (skill) emit('skill-drop', !props.skill2 ? 2 : !props.skill1 ? 1 : 2, skill)
 }
 
 const handleHeroDragStart = (event: DragEvent) => {

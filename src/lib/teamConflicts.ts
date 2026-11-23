@@ -17,6 +17,7 @@
 
 import type { Lineup } from '../composables/useLineups'
 import { emptyRole } from '../composables/useLineups'
+import { setRoleSkill } from './lineup'
 import type { Team, ImportConflictResolution } from '../types/group'
 
 type Role = 'main' | 'vice1' | 'vice2'
@@ -85,8 +86,8 @@ export function applyConflictResolution(
         incoming[role] = emptyRole()
         continue
       }
-      if (r?.skill1 && pool.skills.has(r.skill1.name)) r.skill1 = null
-      if (r?.skill2 && pool.skills.has(r.skill2.name)) r.skill2 = null
+      if (r?.skill1 && pool.skills.has(r.skill1.name)) setRoleSkill(r, 1, null)
+      if (r?.skill2 && pool.skills.has(r.skill2.name)) setRoleSkill(r, 2, null)
     }
     return
   }
@@ -108,8 +109,8 @@ export function applyConflictResolution(
         t[role] = emptyRole()
         continue
       }
-      if (r.skill1 && incomingSkills.has(r.skill1.name)) r.skill1 = null
-      if (r.skill2 && incomingSkills.has(r.skill2.name)) r.skill2 = null
+      if (r.skill1 && incomingSkills.has(r.skill1.name)) setRoleSkill(r, 1, null)
+      if (r.skill2 && incomingSkills.has(r.skill2.name)) setRoleSkill(r, 2, null)
     }
   })
 }

@@ -3,6 +3,7 @@ import { Hero, Skill, BingxueDirection } from './useData'
 import { useGroups } from './useGroups'
 import { useInventory } from './useInventory'
 import { MAX_TEAMS_PER_GROUP } from '../types/group'
+import { gunryakuCost } from '../lib/gunryaku'
 
 // Active 兵學 selection for a hero. A hero activates ONE direction at a time,
 // picks 1 of 3 majors (1 pt), plus minors from 6 available using a 5-point budget.
@@ -34,6 +35,9 @@ export interface RoleData {
   }
   breakthrough: number  // 0-5, controls which traits are active
   bingxue: BingxueActive
+  // PK3 時勢武英 picks, cfg ids (../lib/gunryaku.ts); empty for a hero with none. A team stored before them
+  // (proposals, variants) may lack the field, so readers take it as `?? []`.
+  gunryaku: number[]
 }
 
 export interface Lineup {
@@ -59,6 +63,7 @@ export const emptyRole = (): RoleData => ({
   stats: { ...defaultStats },
   breakthrough: 0,
   bingxue: emptyBingxue(),
+  gunryaku: [],
 })
 
 export const makeTeam = (idx: number): Lineup => ({
@@ -250,10 +255,11 @@ const allUsedSkillNames = computed(() => {
   return names
 })
 
+// The heroes' COST plus what their 時勢武英 picks add (提格 +1).
+const roleCost = (r: RoleData): number => r.hero ? (r.hero.cost ?? 0) + gunryakuCost(r.gunryaku ?? []) : 0
+
 export const computeTeamCost = (team: Lineup | null | undefined): number =>
-  (team?.main.hero?.cost ?? 0)
-  + (team?.vice1.hero?.cost ?? 0)
-  + (team?.vice2.hero?.cost ?? 0)
+  team ? roleCost(team.main) + roleCost(team.vice1) + roleCost(team.vice2) : 0
 
 const totalCost = computed(() => computeTeamCost(currentLineup.value))
 
@@ -266,6 +272,7 @@ const swapRoles = (roleA: 'main' | 'vice1' | 'vice2', roleB: 'main' | 'vice1' | 
     ...r,
     stats: { ...r.stats },
     bingxue: { ...r.bingxue, minors: r.bingxue.minors.map(m => ({ ...m })) },
+    gunryaku: [...(r.gunryaku ?? [])],
   })
   const temp = clone(l[roleA])
   l[roleA] = clone(l[roleB])

@@ -8,6 +8,7 @@ import { shareableGroupsInBlob } from '../../lib/lineupSerialize'
 import type { Hero, Skill } from '../../composables/useData'
 import type { Lineup, RoleData } from '../../composables/useLineups'
 import { makeTeam } from '../../composables/useLineups'
+import { normalizeGunryaku } from '../../lib/gunryaku'
 
 export interface HydrateInputs {
   heroes: Hero[]
@@ -43,6 +44,7 @@ const restoreRole = (
       minors: Array.isArray(bx.n) ? bx.n.map(mi => ({ name: mi.n, level: mi.l as 1 | 2 })) : [],
     }
   }
+  role.gunryaku = normalizeGunryaku(role.hero?.name_jp, safeL[`${prefix}_gr`] as unknown[] | undefined)
 }
 
 const hydrateTeam = (l: ShareableLineup, idx: number, inputs: HydrateInputs): Lineup => {

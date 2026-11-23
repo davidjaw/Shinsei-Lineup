@@ -54,7 +54,7 @@ import { computed, ref } from 'vue'
 import { ElMessage } from 'element-plus'
 import { useGroups } from '../../composables/useGroups'
 import { useGroupPersistence } from '../../composables/useGroupPersistence'
-import { isEmptyTeam } from '../../composables/useLineups'
+import { computeTeamCost, isEmptyTeam } from '../../composables/useLineups'
 import { isEmptyShareableLineup } from '../../lib/lineupSerialize'
 import VersionCard from '../preview/VersionCard.vue'
 
@@ -83,14 +83,7 @@ const localTeamCount = computed(() =>
 )
 const localCost = computed(() =>
   localGroup.value
-    ? localGroup.value.teams.reduce(
-        (sum, t) =>
-          sum +
-          (t.main.hero?.cost ?? 0) +
-          (t.vice1.hero?.cost ?? 0) +
-          (t.vice2.hero?.cost ?? 0),
-        0,
-      )
+    ? localGroup.value.teams.reduce((sum, t) => sum + computeTeamCost(t), 0)
     : 0,
 )
 

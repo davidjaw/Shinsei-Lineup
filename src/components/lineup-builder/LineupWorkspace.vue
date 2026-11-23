@@ -20,11 +20,14 @@
             :title="slot.title"
             :role="slot.role"
             v-model:hero="currentLineup[slot.role].hero"
-            v-model:skill1="currentLineup[slot.role].skill1"
-            v-model:skill2="currentLineup[slot.role].skill2"
+            :skill1="currentLineup[slot.role].skill1"
+            :skill2="currentLineup[slot.role].skill2"
+            @update:skill1="(s: Skill | null) => setRoleSkill(currentLineup[slot.role], 1, s)"
+            @update:skill2="(s: Skill | null) => setRoleSkill(currentLineup[slot.role], 2, s)"
             v-model:stats="currentLineup[slot.role].stats"
             v-model:breakthrough="currentLineup[slot.role].breakthrough"
             v-model:bingxue="currentLineup[slot.role].bingxue"
+            v-model:gunryaku="currentLineup[slot.role].gunryaku"
             :focused-skill-slot="currentSelectingSkillRole === slot.role ? currentSelectingSkillSlot : null"
             :is-swap-source="swapModeRole === slot.role"
             :swap-mode-active="swapModeRole !== null"
@@ -93,6 +96,7 @@ import HeroLibrary from '../HeroLibrary.vue'
 import SkillLibrary from '../SkillLibrary.vue'
 import type { Hero, Skill } from '../../composables/useData'
 import type { Lineup } from '../../composables/useLineups'
+import { setRoleSkill } from '../../lib/lineup'
 import type { GameSeasonRole, GameSeasonSlotMark } from '../../lib/gameSeasonMisfits'
 
 export type Role = 'main' | 'vice1' | 'vice2'

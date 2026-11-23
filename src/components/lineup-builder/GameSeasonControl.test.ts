@@ -91,7 +91,7 @@ const mount = async (season: string) => {
 describe('switching to a season that leaves something out', () => {
   it('asks once, naming each item and the count', async () => {
     const page = await mount('PK')
-    expect(page.byId('game-season-value')?.textContent).toBe('PK')
+    expect(page.byId('game-season-value')?.textContent).toBe('PK3')
     expect(page.byId('game-season-clear')).toBeNull()
     await page.pick('S1')
     expect(page.root.querySelectorAll('.dialog')).toHaveLength(1)
@@ -104,7 +104,7 @@ describe('switching to a season that leaves something out', () => {
     await page.pick('S1')
     await page.click(page.button('取消'))
     expect(page.root.querySelector('.dialog')).toBeNull()
-    expect(page.state.gameSeason.value).toBe('PK')
+    expect(page.state.gameSeason.value).toBe('PK3')
     expect(page.heroesOnTeam()).toEqual(['伊達政宗', '織田信長', '阿江'])
   })
 

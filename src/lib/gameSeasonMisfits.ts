@@ -4,8 +4,9 @@
 // and the inventory still resolve every name.
 import type { Hero, Skill } from '../composables/useData'
 import type { Lineup } from '../composables/useLineups'
-import { gameSeasonOffered, gameSeasonsOf, type HeroRow, type SkillRow } from './gameSeason'
-import { clearHeroSlot } from './lineup'
+import { gameSeasonOffered, gameSeasonsOf, scenarioOffered, type HeroRow, type SkillRow } from './gameSeason'
+import { GUNRYAKU } from './gunryaku'
+import { clearHeroSlot, setRoleSkill } from './lineup'
 
 export type GameSeasonRole = 'main' | 'vice1' | 'vice2'
 const ROLES: readonly GameSeasonRole[] = ['main', 'vice1', 'vice2']
@@ -17,6 +18,8 @@ export interface GameSeasonOffer {
   gameSeason: string
   hero: (hero: HeroRow) => boolean
   skill: (skill: SkillRow) => boolean
+  /** Whether the pick has 時勢武英 (PK3). */
+  gunryaku: boolean
 }
 
 export function gameSeasonOffer(gameSeason: string, heroes: readonly Hero[]): GameSeasonOffer {
@@ -24,7 +27,8 @@ export function gameSeasonOffer(gameSeason: string, heroes: readonly Hero[]): Ga
   return {
     gameSeason,
     hero: (h) => gameSeasonOffered(of.hero(h), gameSeason),
-    skill: (s) => gameSeasonOffered(of.skill(s), gameSeason),
+    skill: (s) => gameSeasonOffered(of.skill(s), gameSeason) && scenarioOffered(s.name_jp || s.name, gameSeason),
+    gunryaku: gameSeason === GUNRYAKU.season.id,
   }
 }
 
@@ -38,8 +42,8 @@ export interface GameSeasonMisfit {
   /** The team's place in the group. */
   team: number
   role: GameSeasonRole
-  /** null: the hero; 1 or 2: a learned skill. */
-  slot: SkillSlot | null
+  /** null: the hero; 1 or 2: a learned skill; 'gunryaku': its 時勢武英 picks (`name` is the hero's). */
+  slot: SkillSlot | 'gunryaku' | null
   name: string
 }
 
@@ -53,6 +57,7 @@ function roleMisfits(team: Lineup, index: number, role: GameSeasonRole, offer: G
     const skill = skillAt(team, role, slot)
     if (skill && !offer.skill(skill)) out.push({ team: index, role, slot, name: skill.name })
   }
+  if (hero && team[role].gunryaku?.length && !offer.gunryaku) out.push({ team: index, role, slot: 'gunryaku', name: hero.name })
   return out
 }
 
@@ -67,9 +72,13 @@ function clearMisfit(teams: Lineup[], m: GameSeasonMisfit): void {
     if (role.hero?.name === m.name) clearHeroSlot(role)
     return
   }
+  if (m.slot === 'gunryaku') {
+    // The 拓印 picks follow their skills, which clear as skills do.
+    if (role.hero?.name === m.name) role.gunryaku = (role.gunryaku ?? []).filter((id) => id in GUNRYAKU.skills)
+    return
+  }
   if (skillAt(teams[m.team], m.role, m.slot)?.name !== m.name) return
-  if (m.slot === 1) role.skill1 = null
-  else role.skill2 = null
+  setRoleSkill(role, m.slot, null)
 }
 
 /** Clears the misfits from `teams`: a hero clears its whole slot, a skill only itself. A slot that changed since the
@@ -78,10 +87,12 @@ export function clearGameSeasonMisfits(teams: Lineup[], misfits: readonly GameSe
   for (const m of misfits) clearMisfit(teams, m)
 }
 
-/** How one slot is marked: whether its hero is off-season, and which of its learned skills are. */
+/** How one slot is marked: whether its hero is off-season, which of its learned skills are, and (set only then)
+ *  whether its 時勢武英 picks are. */
 export interface GameSeasonSlotMark {
   hero: boolean
   skills: SkillSlot[]
+  gunryaku?: true
 }
 
 /** The marks of one team's slots, from the group's misfits; a slot with nothing off-season is absent. */
@@ -90,6 +101,7 @@ export function gameSeasonSlotMarks(misfits: readonly GameSeasonMisfit[], team: 
   for (const m of misfits.filter((x) => x.team === team)) {
     const mark = (marks[m.role] ??= { hero: false, skills: [] })
     if (m.slot === null) mark.hero = true
+    else if (m.slot === 'gunryaku') mark.gunryaku = true
     else mark.skills.push(m.slot)
   }
   return marks
@@ -97,4 +109,4 @@ export function gameSeasonSlotMarks(misfits: readonly GameSeasonMisfit[], team: 
 
 /** The distinct names of a misfit list, in order: what the dialogs list. */
 export const gameSeasonMisfitNames = (misfits: readonly GameSeasonMisfit[]): string[] =>
-  [...new Set(misfits.map((m) => m.name))]
+  [...new Set(misfits.map((m) => (m.slot === 'gunryaku' ? `${m.name}的時勢武英` : m.name)))]

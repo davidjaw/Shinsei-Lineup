@@ -190,7 +190,8 @@ import { useActiveProfile } from '../composables/useActiveProfile'
 import { useDialogs } from '../composables/useDialogs'
 import { useProposals } from '../composables/useProposals'
 import { applyConflictResolution } from '../lib/teamConflicts'
-import { snapshotTeam } from '../lib/lineup'
+import { SKILL_SLOT_SEQUENCE, conflictingSkills, mayCarry, setRoleSkill, snapshotTeam } from '../lib/lineup'
+import { tuoSkill } from '../lib/gunryaku'
 import type { ImportConflictResolution } from '../types/group'
 import { useChangelog } from '../composables/useChangelog'
 import { useProfiles } from '../composables/useProfiles'
@@ -351,10 +352,20 @@ const handleSkillSlotClick = (role: Role, slotIdx: number) => {
   activeTab.value = 'skills'
 }
 
+// A 拓印 skill on another hero than its own: refused with a line naming both.
+const refuseCarry = (role: RoleData, skill: Skill | null): boolean => {
+  if (mayCarry(role, skill)) return false
+  const learner = tuoSkill(skill?.name_jp || skill?.name)!.learner
+  triggerLineupShake()
+  ElMessage.warning(`${skill!.name}只有${heroes.value.find((h) => h.name_jp === learner)?.name ?? learner}能帶`)
+  return true
+}
+
 const handleSkillDrop = (role: Role, slotIdx: number, skill: Skill) => {
   const targetRole = currentLineup.value[role]
-  if (slotIdx === 1) targetRole.skill1 = skill
-  if (slotIdx === 2) targetRole.skill2 = skill
+  if (slotIdx !== 1 && slotIdx !== 2) return
+  if (refuseCarry(targetRole, skill)) return
+  setRoleSkill(targetRole, slotIdx, skill)
   ElMessage.success(`已習得 ${skill.name}`)
 }
 
@@ -363,10 +374,9 @@ const handleSkillSlotDrop = (targetRole: Role, sourceRole: Role, sourceSlotIdx: 
   const tgt = currentLineup.value[targetRole]
   const srcSkill = sourceSlotIdx === 1 ? src.skill1 : src.skill2
   const tgtSkill = targetSlotIdx === 1 ? tgt.skill1 : tgt.skill2
-  if (targetSlotIdx === 1) tgt.skill1 = srcSkill
-  else tgt.skill2 = srcSkill
-  if (sourceSlotIdx === 1) src.skill1 = tgtSkill
-  else src.skill2 = tgtSkill
+  if (refuseCarry(tgt, srcSkill) || refuseCarry(src, tgtSkill)) return
+  setRoleSkill(tgt, targetSlotIdx === 1 ? 1 : 2, srcSkill)
+  setRoleSkill(src, sourceSlotIdx === 1 ? 1 : 2, tgtSkill)
 }
 
 // Assign a hero into a role. When the hero actually changes, reset that role's
@@ -386,6 +396,7 @@ const assignHeroToRole = (role: Role, hero: Hero) => {
   slot.skill1 = null
   slot.skill2 = null
   slot.bingxue = { direction: null, major: null, minors: [] }
+  slot.gunryaku = []
 }
 
 const selectHeroFromLibrary = (hero: Hero) => {
@@ -399,12 +410,6 @@ const selectHeroFromLibrary = (hero: Hero) => {
     else assignHeroToRole('main', hero)
   }
 }
-
-const SKILL_SLOT_SEQUENCE: {r: Role, s: 1 | 2}[] = [
-  {r: 'main', s: 1}, {r: 'main', s: 2},
-  {r: 'vice1', s: 1}, {r: 'vice1', s: 2},
-  {r: 'vice2', s: 1}, {r: 'vice2', s: 2},
-]
 
 const advanceFocus = () => {
   const currentIdx = SKILL_SLOT_SEQUENCE.findIndex(
@@ -461,8 +466,8 @@ const selectSkillFromDialog = (skill: Skill) => {
   }
 
   const role = currentLineup.value[targetRole!]
-  if (targetSlot === 1) role.skill1 = skill
-  if (targetSlot === 2) role.skill2 = skill
+  if (refuseCarry(role, skill)) return
+  setRoleSkill(role, targetSlot!, skill)
   ElMessage.success(`已習得 ${skill.name}`)
 
   // Only advance focus when the user explicitly focused a slot first.
@@ -475,22 +480,8 @@ const selectSkillFromDialog = (skill: Skill) => {
   }
 }
 
-// Conflict detection: 兵種 and 陣法 may only have one active per team.
-// Returns the set of skill names that participate in a duplicate group.
-const conflictingSkillNames = computed(() => {
-  const buckets: Record<string, string[]> = { '兵種': [], '陣法': [] }
-  for (const {r, s} of SKILL_SLOT_SEQUENCE) {
-    const role = currentLineup.value[r]
-    const skill = s === 1 ? role.skill1 : role.skill2
-    if (!skill) continue
-    if (skill.type in buckets) buckets[skill.type].push(skill.name)
-  }
-  const out = new Set<string>()
-  for (const names of Object.values(buckets)) {
-    if (names.length > 1) names.forEach(n => out.add(n))
-  }
-  return out
-})
+// Conflict detection: 兵種 and 陣法 may only have one active per team, and a 拓印 skill counts as its base.
+const conflictingSkillNames = computed(() => conflictingSkills(currentLineup.value))
 
 const clearLineup = (type: ResetTarget) => {
   // Block in-flight tryAutoApplyDefault from refilling inventory after any reset.

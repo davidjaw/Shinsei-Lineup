@@ -21,6 +21,7 @@ const role = (h: string | null, s1: string | null = null, s2: string | null = nu
   stats: { lea: 120, val: 110, int: 100, pol: 90, cha: 80, spd: 70 },
   breakthrough: 3,
   bingxue: { direction: '武略', major: 'x', minors: [{ name: 'y', level: 1 }] },
+  gunryaku: [],
 })
 
 // 伊達政宗 PK, 織田信長 S1, 阿江 universal; 疑兵盜城 S2 (event), 紅蓮之炎 S1 (信長's), 龍騎兵 PK (政宗's),
@@ -91,6 +92,47 @@ describe('clearing', () => {
     teams[0].vice1.skill1 = skill('紅蓮之炎')
     clearGameSeasonMisfits(teams, list)
     expect(teams[0].vice1.skill1?.name).toBe('紅蓮之炎')
+  })
+})
+
+describe('時勢武英 and the 劇本', () => {
+  // 十河一存 with his 拓印 skill (its special pick) and one normal pick.
+  const boosted = (): Lineup => {
+    const main = role(null)
+    main.hero = heroes.find((h) => h.name_jp === '十河一存')!
+    main.skill1 = skills.find((s) => s.name_jp === '縦横馳突・拓')!
+    main.gunryaku = [20224, 24515]
+    return { name: '時勢', main, vice1: role(null), vice2: role(null) }
+  }
+
+  it('are offered under PK3 only: elsewhere the 拓印 skill and the picks are misfits, named by the hero', () => {
+    expect(misfitsIn('PK3', [boosted()])).toEqual([])
+    const pk2 = misfitsIn('PK2', [boosted()])
+    expect(pk2).toEqual([
+      { team: 0, role: 'main', slot: 1, name: '縱橫馳突·拓' },
+      { team: 0, role: 'main', slot: 'gunryaku', name: '十河一存' },
+    ])
+    expect(gameSeasonMisfitNames(pk2)).toEqual(['縱橫馳突·拓', '十河一存的時勢武英'])
+    expect(gameSeasonSlotMarks(pk2, 0)).toEqual({ main: { hero: false, skills: [1], gunryaku: true } })
+  })
+
+  it('clear the picks with their 拓印 skill, and keep the hero', () => {
+    const teams = [boosted()]
+    clearGameSeasonMisfits(teams, misfitsIn('PK1', teams))
+    expect(teams[0].main.hero?.name_jp).toBe('十河一存')
+    expect(teams[0].main.skill1).toBeNull()
+    expect(teams[0].main.gunryaku).toEqual([])
+    expect(misfitsIn('PK1', teams)).toEqual([])
+  })
+
+  it('offer PK1\'s 甲斐弓騎兵·拓 under PK1 only, and the rest of PK under each 劇本', () => {
+    const offered = (season: string) => offeredSkills(skills, gameSeasonOffer(season, heroes)).map((s) => s.name)
+    expect(offered('PK1')).toContain('甲斐弓騎兵·拓')
+    expect(offered('PK3')).not.toContain('甲斐弓騎兵·拓')
+    expect(offered('PK3')).toContain('縱橫馳突·拓')
+    expect(offered('PK2')).not.toContain('縱橫馳突·拓')
+    expect(offered('PK2')).toContain('追亡逐北')
+    expect(skills.length).toBe(offered('PK2').length + 5)
   })
 })
 

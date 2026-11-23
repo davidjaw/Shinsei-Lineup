@@ -16,6 +16,7 @@ import {
   type BingxueActive,
 } from '../composables/useLineups'
 import { findHeroByKey, findSkillByKey } from './catalogLookup'
+import { normalizeGunryaku } from './gunryaku'
 import { DEFAULT_GROUP_NAME, MAX_TEAMS_PER_GROUP } from '../types/group'
 import type { IncomingGroup, WorkspaceIncoming } from '../composables/useGroups'
 import {
@@ -79,6 +80,8 @@ export function makeSerializer(deps: SerializeDeps) {
       [`${prefix}_st`]: r.stats,
       [`${prefix}_bt`]: r.breakthrough,
       [`${prefix}_bx`]: serializeBx(r.bingxue),
+      // 時勢武英 only when picked, so a lineup without them encodes byte-identically to before.
+      ...(r.gunryaku?.length ? { [`${prefix}_gr`]: [...r.gunryaku] } : {}),
     }) as Partial<ShareableLineup>
 
   const serializeLineup = (l: Lineup): ShareableLineup => ({
@@ -234,6 +237,9 @@ const restoreRoleInto = (
         : [],
     }
   }
+
+  // 時勢武英: only what the hero's table allows (a pick the table dropped goes quietly, as an unchecked minor would).
+  role.gunryaku = normalizeGunryaku(h.name_jp, safeL[`${prefix}_gr`] as unknown[] | undefined)
 }
 
 // Build a fresh Lineup from a ShareableLineup. Used by the v3/v4 groups
