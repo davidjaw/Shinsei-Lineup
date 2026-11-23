@@ -51,7 +51,8 @@ def main():
             continue
         if not row.get("text"):
             sys.exit(f"[gunryaku] option {cfg_id} {row['name']} is picked but has no text")
-        rows[str(cfg_id)] = {"name": row["name"], "name_jp": row.get("ja") or row["name"], "text": row["text"], **({"cost": row["cost"]} if row.get("cost") else {})}
+        troop = (row.get("fold") or {}).get("troop_level")
+        rows[str(cfg_id)] = {"name": row["name"], "name_jp": row.get("ja") or row["name"], "text": row["text"], **({"cost": row["cost"]} if row.get("cost") else {}), **({"troop_level": troop} if troop else {})}
     tuo = {}
     for cfg_id, row in src["skills"].items():
         base = resolve(skills, row["base"], "skill")
