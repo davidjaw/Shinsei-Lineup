@@ -39,6 +39,16 @@ export const TAG_COLORS: Record<ChangelogTag, string> = {
 
 export const CHANGELOG: ChangelogVersion[] = [
   {
+    version: '0.5.13',
+    date: '2026-11-23',
+    entries: [
+      { tag: 'feat', text: '賽季的 PK 分成三個劇本：PK1 四雄怒濤、PK2 九州爭霸、PK3 功鎮四國（預設 PK3）。卡池相同，只差綁在武將或戰法上的機制；甲斐弓騎兵·拓 只在 PK1 可選' },
+      { tag: 'feat', text: 'PK3 時勢武英：淺井長政、十河一存、今川義元、榊原康政可在特性下方選擇強化（特異強化最多 1 個、普通強化最多 3 個），提格使 COST +1；選擇會存進編組。數值依截圖整理，PK3 開打前都是暫定' },
+      { tag: 'feat', text: '新增拓印戰法千軍辟易·拓、亂世戰華·拓、所向披靡·拓、縱橫馳突·拓：只有對應的武將能帶，和原戰法放在同一隊時視為同一個戰法' },
+      { tag: 'ui', text: '被時勢武英改到的戰法標上「武英」；戰法說明顯示發動率的變化（例如 40% → 44%）以及多出或改變的效果' },
+    ],
+  },
+  {
     version: '0.5.12',
     date: '2026-11-17',
     entries: [
