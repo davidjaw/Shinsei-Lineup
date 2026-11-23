@@ -1,6 +1,5 @@
-# VENDORED from the engine's catalog/gunryaku.yaml (q-pk3-a draft, base main 9717efff6; replace with the landed commit's
-# copy when the supervisor says "landed"). Do not edit by hand: copy the engine's file again. script/build_gunryaku.py
-# turns it into .build/gunryaku.json for both sites' 配將.
+# VENDORED from the engine's catalog/gunryaku.yaml at engine main 04feda043 (q-pk3-a landed, merge a43e48d33). Do not
+# edit by hand: copy the engine's file again. script/build_gunryaku.py turns it into .build/gunryaku.json for both sites' 配將.
 # catalog/gunryaku.yaml: the PK3 軍略 table (q-pk3-a), hand-written; the one source nobu-export (lineup_catalog.gunryaku),
 # scripts/compose.py and the site's picker read. Shape: reviews/q-pk3-boost-scout/table_shape.yaml (q-pk3-boost-scout).
 # Names: cfg `multi_lang` rows of cfg version 1794313435602 (zh-hant `name`, zh-hans `cfg_name`, `ja`); ids are cfg skill ids.
@@ -10,6 +9,8 @@
 # ATTRS), troop_level {兵種: levels} on the side whose 兵種 matches. A row with no fold either has its own trait spec
 # (catalog/sim_specs/trait.yaml) or runs no op (no spec yet: q-pk3-b). `cost` has no battle carrier (site only).
 # Every placement is provisional until PK3 battle reports exist; each trait spec names what PK3 must show.
+# 練兵 x 提格 (PROVISIONAL, PK3 must show the ordering): on a seat with both, 練兵's +1 raises T (T = 100 + 2·troop_level),
+# so 提格's (T + 5) / T shifts slightly; the engine keeps that arithmetic as is.
 season:
   id: PK3
   starts: "2026-11-28"
@@ -26,8 +27,8 @@ rows:
   24500: {name: 勤學·智略, cfg_name: 勤学·智略, ja: 勤勉・知略, level: 10, text: null, note: "no value yet (cfg placeholder); no listed hero picks it"}
   24501: {name: 練兵·鐵炮, cfg_name: 练兵·铁炮, ja: 練兵・鉄砲, level: 10, text: null, note: "no value yet; no listed hero picks it"}
   24502: {name: 領悟, cfg_name: 领悟, ja: 会得, level: 10, text: 自帶主動戰法發動率 +4 %}
-  24503: {name: 預判, cfg_name: 预判, ja: null, level: 10, text: null, note: "no text, no value; no listed hero picks it"}
-  24504: {name: 輔佐, cfg_name: 辅佐, ja: null, level: 10, text: null, note: "no text, no value, no cfg zh-hant name (the name is the scout's conversion); no listed hero picks it"}
+  24503: {name: 預判, cfg_name: 预判, ja: null, level: 10, text: "釋放自帶戰法時，有 {1%} 機率獲得洞察狀態，持續1回合", note: "text: cfg 1794313435602 tips (zh-hans, converted), {1%} a placeholder with no value; no listed hero picks it"}
+  24504: {name: 輔佐, cfg_name: 辅佐, ja: null, level: 10, text: "我軍大將武勇增加自身智略的 {1%}", note: "text: cfg 1794313435602 tips (zh-hans, converted), {1%} a placeholder with no value; no cfg zh-hant name (the name is the scout's conversion); no listed hero picks it"}
   24505: {name: 迅猛, cfg_name: 迅猛, ja: 迅猛, level: 10, text: 武勇 +10 (受速度影響)}
   24506: {name: 練兵·足輕, cfg_name: 练兵·足轻, ja: 練兵・足軽, level: 10, text: 部隊的足輕等級 +1, fold: {troop_level: {足輕: 1}}}
   24507: {name: 續戰, cfg_name: 续战, ja: 続戦, level: 10, text: 前 4 回合獲得 6 % 離反狀態}
@@ -41,8 +42,8 @@ rows:
   24515: {name: 先行, cfg_name: 先行, ja: 先行, level: 10, text: 前 3 回合速度 +20 點}
   24516: {name: 強行, cfg_name: 强行, ja: 強行, level: 10, text: 首回合首次進入封擊或無策狀態時使其無效}
   24517: {name: 修行, cfg_name: 修行, ja: 修行, level: 10, text: 自帶突擊戰法發動率 +4 %}
-  24518: {name: 提格, cfg_name: 提格, ja: 昇格, level: 10, text: 全屬性提升 5 %，COST +1, fold: {pct: 5}, cost: 1}
-  24519: {name: 提格-晉升, cfg_name: 提格-晋升, ja: 昇格-昇進, level: 10, text: null, note: "no text, no value; in no hero's list"}
+  24518: {name: 提格, cfg_name: 提格, ja: 昇格, level: 10, text: 全屬性提升 5 %，COST +1, fold: {pct: 5}, cost: 1, companion: 24519, note: "cfg tips hold only 全屬性提升{1%}; the COST +1 line is cfg 24519's tips, shown on this one pick (owner screenshot of 十河一存, supervisor 2026-11-23); provisional"}
+  24519: {name: 提格-晉升, cfg_name: 提格-晋升, ja: 昇格-昇進, level: 10, text: COST +1, note: "companion of 24518 提格 (cfg tips COST+1, no zh-hant row): its line on the 提格 pick, in no hero's list by itself; the cost is carried on 24518 (site only)"}
   24520: {name: 順勢, cfg_name: 顺势, ja: 順勢, level: 10, text: 自帶戰法有 10 % 機率對另一敵軍目標生效}
   24521: {name: 勤學·武勇, cfg_name: 勤学·武勇, ja: 勤勉・武勇, level: 10, text: 武勇 +10, fold: {flat: {武勇: 10}}}
   24522: {name: 練兵·騎兵, cfg_name: 练兵·骑兵, ja: 練兵・騎兵, level: 10, text: 部隊的騎兵等級 +1, fold: {troop_level: {騎兵: 1}}}
