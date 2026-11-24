@@ -39,6 +39,13 @@ export const TAG_COLORS: Record<ChangelogTag, string> = {
 
 export const CHANGELOG: ChangelogVersion[] = [
   {
+    version: '0.5.14',
+    date: '2026-11-24',
+    entries: [
+      { tag: 'data', text: 'PK3 功鎮四國（11/28 開放）的戰法數值改為官方上線前公告的版本：武士之鑑潰走傷害率 54%→108%、對已潰走目標的兵刃傷害率 70%→140%；風聲鶴唳兵刃與謀略傷害率各 83%→166%，降低速度改為 10→20 點；孤注一擲傷害率 80%→160%（恢復率不變）' },
+    ],
+  },
+  {
     version: '0.5.13',
     date: '2026-11-23',
     entries: [
