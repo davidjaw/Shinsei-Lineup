@@ -39,6 +39,13 @@ export const TAG_COLORS: Record<ChangelogTag, string> = {
 
 export const CHANGELOG: ChangelogVersion[] = [
   {
+    version: '0.5.15',
+    date: '2026-11-30',
+    entries: [
+      { tag: 'data', text: 'PK3 武將佐佐成政、長宗我部國親、土居清良、小早川秀包補上兵學' },
+    ],
+  },
+  {
     version: '0.5.14',
     date: '2026-11-24',
     entries: [
