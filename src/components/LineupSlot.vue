@@ -64,6 +64,7 @@
             class="breakthrough-star"
             :class="{ 'is-filled': n <= displayStarCount }"
             :title="breakthrough === n ? '再次點擊重置' : `設定為 ${n} 星突破`"
+            :data-testid="`star-${n}`"
             @mouseenter="hoverStar = n"
             @click.stop="setBreakthrough(n)"
           >
@@ -105,6 +106,7 @@
               type="button"
               class="breakthrough-star"
               :class="{ 'is-filled': n <= displayStarCount }"
+              :data-testid="`mobile-star-${n}`"
               @mouseenter="hoverStar = n"
               @click.stop="onMobilePickStar(n)"
             >
@@ -376,7 +378,7 @@
 </template>
 
 <script setup lang="ts">
-import { freePointsTotal as computeFreePoints } from '../lib/freePoints'
+import { freePointsTotal as computeFreePoints, trimStatsToStars } from '../lib/freePoints'
 import { PropType, ref, watch, computed, onMounted, onBeforeUnmount } from 'vue'
 import { Plus, Close, InfoFilled, Sort } from '@element-plus/icons-vue'
 import HeroCard from './HeroCard.vue'
@@ -598,11 +600,18 @@ watch(() => props.hero, () => {
   }
 }, { immediate: true })
 
-// Breakthrough stars: click star N → set to N; click the current value → reset to 0.
+// Breakthrough stars: click star N → set to N; click the current value → reset to 0. A drop also takes the free
+// points that no longer fit off the stats (lib/freePoints.ts trimBonus); a raise changes no stat. Every star control
+// (desktop row, mobile popover) goes through here, and nothing else trims: the clamp watch above and the load paths
+// leave an over-budget spread as it was saved.
 const setBreakthrough = (n: number) => {
   if (n > maxBreakthrough.value) return
   const next = props.breakthrough === n ? 0 : n
+  const dropped = next < props.breakthrough
   emit('update:breakthrough', next)
+  if (!dropped) return
+  const trimmed = trimStatsToStars(props.hero, props.stats, next)
+  if (trimmed !== props.stats) emit('update:stats', trimmed)
 }
 
 // Track viewport so the mobile-only popover is fully removed from DOM on desktop

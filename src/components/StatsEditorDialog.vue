@@ -1,60 +1,73 @@
 <template>
   <el-dialog
     :model-value="modelValue"
-    title="自由屬性加點"
-    width="360px"
+    width="min(460px, calc(100vw - 12px))"
+    class="stats-dialog"
     append-to-body
     align-center
     @update:model-value="(v: boolean) => emit('update:modelValue', v)"
   >
-    <div class="flex flex-col gap-3">
-      <div class="text-xs text-gray-500 flex justify-between">
-        <span>剩餘可分配點數</span>
-        <span class="font-bold" :class="localFreeRemaining < 0 ? 'text-red-500' : 'text-focus'">{{ localFreeRemaining }} / {{ freePointsTotal }}</span>
+    <template #header="head">
+      <div class="flex items-center gap-2">
+        <span class="w-[3px] h-5 rounded-sm bg-gradient-to-b from-focus to-focus/55" />
+        <span :id="head?.titleId" class="font-brand font-bold text-base leading-tight text-ink">自由屬性加點</span>
       </div>
-      <div class="space-y-2">
-        <div v-for="(label, key) in statLabels" :key="key" class="flex items-center gap-1.5">
-          <div class="w-8 text-xs font-bold text-gray-600">{{ label }}</div>
-          <div class="text-xs text-gray-400 w-8 text-right">{{ heroBaseStats[key] }}</div>
-          <button class="px-1.5 py-0.5 text-xs rounded border hover:bg-gray-100 disabled:opacity-30 disabled:cursor-not-allowed"
-            :disabled="localBonus[key] <= 0"
-            @click="adjustBonus(key, -10)">-10</button>
-          <button class="px-1.5 py-0.5 text-xs rounded border hover:bg-gray-100 disabled:opacity-30 disabled:cursor-not-allowed"
-            :disabled="localBonus[key] <= 0"
-            @click="adjustBonus(key, -1)">-</button>
-          <div class="w-10 text-center text-xs font-bold" :class="localBonus[key] > 0 ? 'text-green-600' : localBonus[key] < 0 ? 'text-red-500' : 'text-gray-400'">
-            {{ localBonus[key] > 0 ? '+' : '' }}{{ localBonus[key] }}
-          </div>
-          <button class="px-1.5 py-0.5 text-xs rounded border hover:bg-gray-100 disabled:opacity-30 disabled:cursor-not-allowed"
-            :disabled="localFreeRemaining <= 0"
-            @click="adjustBonus(key, 1)">+</button>
-          <button class="px-1.5 py-0.5 text-xs rounded border hover:bg-gray-100 disabled:opacity-30 disabled:cursor-not-allowed"
-            :disabled="localFreeRemaining < 10"
-            @click="adjustBonus(key, 10)">+10</button>
-          <div class="w-8 text-xs font-bold text-right text-gray-800">{{ heroBaseStats[key] + localBonus[key] }}</div>
+    </template>
+    <div class="tabular-nums">
+      <div class="rounded-lg bg-highlight px-3 pt-[9px] pb-2.5 mb-2.5" :data-state="budgetState" data-testid="stats-budget">
+        <div class="flex items-baseline justify-between text-[12.5px] text-ink-soft">
+          <span data-testid="stats-budget-label">{{ left === 0 ? '已全部分配' : '剩餘可分配加點' }}</span>
+          <span>
+            <b class="text-xl font-bold" :class="BUDGET_INK[budgetState]" data-testid="stats-left">{{ left }}</b>
+            <span class="text-slate-500"> / {{ total }}</span>
+          </span>
+        </div>
+        <div class="h-1 mt-[7px] rounded-sm bg-amber-800/[.14] overflow-hidden">
+          <i
+            class="block h-full rounded-sm transition-[width] duration-150"
+            :class="left === 0 ? 'bg-emerald-700' : 'bg-focus'"
+            :style="{ width: usedShare }"
+            data-testid="stats-budget-bar"
+          />
         </div>
       </div>
-      <button class="text-xs text-gray-400 hover:text-red-500 self-end" @click="resetBonus">重置</button>
+      <StatPointRow
+        v-for="key in STAT_KEYS"
+        :key="key"
+        :stat-key="key"
+        :label="STAT_LABELS[key]"
+        :name="STAT_NAMES[key]"
+        :base="heroBaseStats[key]"
+        :bonus="draft[key]"
+        :left="left"
+        :total="total"
+        @set="(wanted) => setBonus(key, wanted)"
+        @step="(delta) => setBonus(key, draft[key] + delta)"
+      />
     </div>
     <template #footer>
-      <span class="dialog-footer">
+      <div class="flex items-center">
+        <button
+          type="button"
+          class="px-0.5 py-1 text-[13px] text-slate-500 enabled:hover:text-red-600 disabled:opacity-40 disabled:cursor-default"
+          :disabled="!spent"
+          data-testid="stats-reset"
+          @click="draft = { ...ZERO }"
+        >↺ 重置</button>
+        <span class="flex-1" />
         <el-button @click="emit('update:modelValue', false)">取消</el-button>
-        <el-button type="primary" @click="saveStats">確認修改</el-button>
-      </span>
+        <el-button type="primary" :disabled="!dirty" data-testid="stats-save" @click="saveStats">確認修改</el-button>
+      </div>
     </template>
   </el-dialog>
 </template>
 
 <script setup lang="ts">
-import { freePointsTotal as computeFreePoints } from '../lib/freePoints'
+// Free stat points, as a draft until 確認修改: a budget header, one StatPointRow per stat, 重置 / 取消 / 確認修改.
 import { computed, ref, watch } from 'vue'
 import type { Hero } from '../composables/useData'
-import type { RoleData } from '../composables/useLineups'
-
-type StatKey = 'lea' | 'val' | 'int' | 'pol' | 'cha' | 'spd'
-type StatMap = RoleData['stats']
-
-const STAT_KEYS: StatKey[] = ['lea', 'val', 'int', 'pol', 'cha', 'spd']
+import { freePointsTotal, pointsLeft, STAT_KEYS, withBonus, type StatKey, type StatMap } from '../lib/freePoints'
+import StatPointRow from './StatPointRow.vue'
 
 const props = defineProps<{
   modelValue: boolean
@@ -68,65 +81,49 @@ const emit = defineEmits<{
   (e: 'update:stats', stats: StatMap): void
 }>()
 
-const freePointsTotal = computed(() => computeFreePoints(props.hero, props.breakthrough))
+const ZERO: StatMap = { lea: 0, val: 0, int: 0, pol: 0, cha: 0, spd: 0 }
+const STAT_LABELS: Record<StatKey, string> = { lea: '統', val: '武', int: '智', pol: '政', cha: '魅', spd: '速' }
+const STAT_NAMES: Record<StatKey, string> = { lea: '統率', val: '武勇', int: '智略', pol: '政務', cha: '魅力', spd: '速度' }
 
-const heroBaseStats = computed<StatMap>(() => {
-  const s = props.hero?.stats
-  return {
-    lea: s?.lea ?? 0, val: s?.val ?? 0, int: s?.int ?? 0,
-    pol: s?.pol ?? 0, cha: s?.cha ?? 0, spd: s?.spd ?? 0,
-  }
-})
+const total = computed(() => freePointsTotal(props.hero, props.breakthrough))
+const heroBaseStats = computed<StatMap>(() => ({ ...ZERO, ...props.hero?.stats }))
 
-const statBonus = computed(() => {
-  const base = heroBaseStats.value
-  const result: Record<StatKey, number> = { lea: 0, val: 0, int: 0, pol: 0, cha: 0, spd: 0 }
-  for (const k of STAT_KEYS) result[k] = (props.stats?.[k] ?? 0) - base[k]
-  return result
-})
-
-const localBonus = ref<Record<StatKey, number>>({
-  lea: 0, val: 0, int: 0, pol: 0, cha: 0, spd: 0,
-})
-
-const localFreeRemaining = computed(() => {
-  let used = 0
-  for (const k of STAT_KEYS) used += Math.max(0, localBonus.value[k] ?? 0)
-  return freePointsTotal.value - used
-})
-
+// The bonus per stat: `opened` is what the dialog opened with, `draft` what the user has made of it.
+const opened = ref<StatMap>({ ...ZERO })
+const draft = ref<StatMap>({ ...ZERO })
 watch(() => props.modelValue, (open) => {
   if (!open) return
-  localBonus.value = { ...statBonus.value }
+  const bonus = { ...ZERO }
+  for (const k of STAT_KEYS) bonus[k] = (props.stats?.[k] ?? 0) - heroBaseStats.value[k]
+  opened.value = bonus
+  draft.value = bonus
 })
 
-const adjustBonus = (key: string, delta: number) => {
-  const k = key as StatKey
-  const current = localBonus.value[k] ?? 0
-  const newVal = current + delta
-  if (newVal < 0) return
-  if (delta > 0 && delta > localFreeRemaining.value) return
-  localBonus.value[k] = newVal
-}
+const left = computed(() => pointsLeft(draft.value, total.value))
+const usedShare = computed(() => `${Math.min(100, Math.max(0, ((total.value - left.value) / total.value) * 100))}%`)
+// A spread saved over budget (left < 0) keeps its red number.
+const budgetState = computed(() => (left.value < 0 ? 'over' : left.value === 0 ? 'done' : 'open'))
+const BUDGET_INK = { over: 'text-red-500', done: 'text-emerald-700', open: 'text-amber-800' } as const
+const spent = computed(() => STAT_KEYS.some((k) => draft.value[k] !== 0))
+const dirty = computed(() => STAT_KEYS.some((k) => draft.value[k] !== opened.value[k]))
 
-const resetBonus = () => {
-  for (const k of STAT_KEYS) localBonus.value[k] = 0
+const setBonus = (key: StatKey, wanted: number) => {
+  draft.value = withBonus(draft.value, key, wanted, total.value)
 }
 
 const saveStats = () => {
-  const base = heroBaseStats.value
-  const result: StatMap = { lea: 0, val: 0, int: 0, pol: 0, cha: 0, spd: 0 }
-  for (const k of STAT_KEYS) result[k] = base[k] + (localBonus.value[k] ?? 0)
+  const result = { ...ZERO }
+  for (const k of STAT_KEYS) result[k] = heroBaseStats.value[k] + draft.value[k]
   emit('update:stats', result)
   emit('update:modelValue', false)
 }
-
-const statLabels: Record<StatKey, string> = {
-  lea: '統',
-  val: '武',
-  int: '智',
-  pol: '政',
-  cha: '魅',
-  spd: '速',
-}
 </script>
+
+<style>
+/* Phones: less padding, so the slider keeps its length (the dialog is teleported to body, hence unscoped). */
+@media (max-width: 480px) {
+  .stats-dialog {
+    --el-dialog-padding-primary: 12px;
+  }
+}
+</style>
