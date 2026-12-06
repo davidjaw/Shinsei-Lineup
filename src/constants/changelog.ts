@@ -39,6 +39,13 @@ export const TAG_COLORS: Record<ChangelogTag, string> = {
 
 export const CHANGELOG: ChangelogVersion[] = [
   {
+    version: '0.5.17',
+    date: '2026-12-06',
+    entries: [
+      { tag: 'fix', text: '兵種戰法「薩摩鐵炮隊」的說明誤寫成由足輕進化，改正為由鐵炮進化（遊戲內與模擬本來就是鐵炮）' },
+    ],
+  },
+  {
     version: '0.5.16',
     date: '2026-12-02',
     entries: [

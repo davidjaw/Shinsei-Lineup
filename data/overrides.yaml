@@ -1,4 +1,8 @@
 skills:
+  薩摩鐵炮隊:
+    # The crawl's CHT text said 足輕 upgrades into it; the game (cfg 20128 tips, the JP text) and the engine's
+    # troop.yaml say 鐵炮. The paid site reads a 兵種 skill's troop from this sentence (owner 12-06).
+    description: 鐵炮進化為鐵火烈襲的薩摩鐵砲兵。自軍全體普通攻擊轉換為謀略攻擊，基礎傷害率提升{var:base_dmg_buff}。 攻擊後{var:cooldown}回合可重新發動。 島津貴久裝備時，基礎傷害率提升至{var:hero_dmg_buff}。
   新生:
     # 11-11 balance patch: the 70% heal becomes the base effect (治療率 70%); 大將技 drops the condition and heals by
     # 統率 while own troops are not the highest on the field.
