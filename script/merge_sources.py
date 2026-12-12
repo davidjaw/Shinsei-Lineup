@@ -167,6 +167,11 @@ class Resolver:
 
         ml = cfg.get("multi_lang", [])
         self.ml_by_ja = {e["ja"]: e for e in ml if "ja" in e}
+        # Every entry per ja, the one ml_by_ja keeps (the last) first, so a name it resolved resolves the same.
+        self.ml_all_by_ja: dict[str, list[dict]] = {}
+        for e in reversed(ml):
+            if "ja" in e:
+                self.ml_all_by_ja.setdefault(e["ja"], []).append(e)
         self.ml_by_hans = {e["zh-hans"]: e for e in ml if "zh-hans" in e}
         self.ml_by_id = {e["id"]: e for e in ml if "id" in e}
 
@@ -192,33 +197,30 @@ class Resolver:
                 return s
         return None
 
-    def resolve_skill(self, jp_key: str, target_kinds: set[str]) -> Match:
+    def _resolve_skill_ml(self, ml: dict, target_kinds: set[str]) -> Match | None:
         # Strategy 1: ja → multi_lang.id → cfg.skill.name (exact).
-        ml = self.ml_by_ja.get(jp_key)
-        if ml:
-            mid = ml.get("id")
-            if mid:
-                s = self.cfg_skill_by_name.get(mid)
-                if s and s.get("skill_kind") in target_kinds:
-                    return Match(s, "ja_id", ml.get("id"), "high")
-
+        s = self.cfg_skill_by_name.get(ml.get("id"))
+        if s and s.get("skill_kind") in target_kinds:
+            return Match(s, "ja_id", ml.get("id"), "high")
         # Strategy 2: ja → multi_lang.zh-hans → norm(cfg.skill.name).
-        if ml:
-            hans = ml.get("zh-hans")
-            if hans:
-                cands = self.cfg_skill_by_norm.get(_norm(hans), [])
-                hit = self._filter_by_kind(cands, target_kinds)
-                if hit:
-                    return Match(hit, "hans_norm", ml.get("id"), "high")
-
         # Strategy 3: ja → multi_lang.zh-hant → norm(cfg.skill.name).
-        if ml:
-            hant = ml.get("zh-hant")
-            if hant:
-                cands = self.cfg_skill_by_norm.get(_norm(hant), [])
-                hit = self._filter_by_kind(cands, target_kinds)
-                if hit:
-                    return Match(hit, "hant_norm", ml.get("id"), "high")
+        for field, via in (("zh-hans", "hans_norm"), ("zh-hant", "hant_norm")):
+            name = ml.get(field)
+            hit = self._filter_by_kind(self.cfg_skill_by_norm.get(_norm(name), []), target_kinds) if name else None
+            if hit:
+                return Match(hit, via, ml.get("id"), "high")
+        return None
+
+    def resolve_skill(self, jp_key: str, target_kinds: set[str], every_ja: bool = False) -> Match:
+        # Strategies 1-3 per multi_lang entry of the ja name. One ja can name several cfg entries
+        # (奮起: the passive 奋发 and the 軍略 奋起), and only one of them is of the wanted kind.
+        # every_ja=False keeps the old single entry (the last): traits and 兵學 match one more name each with
+        # every entry (立身出世, 練磨 -> 磨練), and that rename reaches overrides.yaml and other readers of the build.
+        entries = self.ml_all_by_ja.get(jp_key, [])
+        for ml in entries if every_ja else entries[:1]:
+            hit = self._resolve_skill_ml(ml, target_kinds)
+            if hit:
+                return hit
 
         # Strategy 4: norm(jp_key) → norm(cfg.skill.name) (last automatic).
         cands = self.cfg_skill_by_norm.get(_norm(jp_key), [])
@@ -407,7 +409,7 @@ def merge_skills(
         rename_info = renames.get(jp_key)
         effective_key = rename_info["rename_to"] if rename_info else jp_key
 
-        match = resolver.resolve_skill(effective_key, SKILL_KINDS)
+        match = resolver.resolve_skill(effective_key, SKILL_KINDS, every_ja=True)
         confidence[match.confidence] += 1
         via_counter[match.matched_via] += 1
 
