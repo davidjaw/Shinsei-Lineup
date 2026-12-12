@@ -82,6 +82,30 @@
   category: combat_state
   description: 本回合最先行動
 
+傭兵:
+  id: mercenary
+  name: 傭兵
+  category: combat_state
+  description: 儲存額外兵力層數，受到傷害時優先消耗傭兵抵擋
+
+分攤:
+  id: damage_split
+  name: 分攤
+  category: combat_state
+  description: 與指定目標共同分攤所受到的傷害
+
+分擔:
+  id: damage_share
+  name: 分擔
+  category: combat_state
+  description: 替目標分擔一定比例所受到的傷害
+
+警戒:
+  id: vigilance
+  name: 警戒
+  category: combat_state
+  description: 進入警戒狀態，滿足觸發條件時進行反擊或攔截
+
 # === Combat Enhancement (戰鬥強化) ===
 連擊:
   id: chain_strike
@@ -106,6 +130,12 @@
   name: 亂舞
   category: combat_enhancement
   description: 普通攻擊濺射額外目標
+
+破軍:
+  id: armor_pierce
+  name: 破軍
+  category: combat_enhancement
+  description: 攻擊時無視部分防禦或額外提升破防傷害
 
 # === Crit (會心/奇謀) ===
 會心:
@@ -152,6 +182,12 @@
   category: healing
   description: 每回合行動前回復傷兵
 
+回生:
+  id: first_aid
+  name: 回生
+  category: healing
+  description: 受到傷害時觸發兵力回復
+
 禁療:
   id: heal_reduction
   name: 禁療
@@ -194,6 +230,12 @@
   name: 叛逃
   category: dot
   description: 每回合行動前受到傷害（取武勇或智略較高一項，無視防禦）
+
+恐慌:
+  id: panic
+  name: 恐慌
+  category: dot
+  description: 每回合行動前受到謀略傷害（智略）
 
 # === Immunity (免疫) ===
 洞察:

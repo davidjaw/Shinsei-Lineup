@@ -1,1 +1,1 @@
-cfg 1794313435602 vs 1791965404939: hero +4, skill +56, multi_lang +122; 1 blocker(s), 0 warning(s)
+cfg 1795599783378 vs 1794313435602: skill +20, multi_lang +3; 0 blocker(s), 0 warning(s)

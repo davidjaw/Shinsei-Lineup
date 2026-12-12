@@ -62,10 +62,15 @@ statuses:
   鐵壁: {description: 攻撃を受けた際、確率でダメージを無効化。1回ごとに回数を消費し、回数またはターンが尽きると解除}
   必中: {description: 回避と鉄壁を無視}
   先攻: {description: そのターン最初に行動}
+  傭兵: {name: 傭兵, description: 追加兵力を蓄え、ダメージを受けた際に優先して消費する}
+  分攤: {name: 分担, description: 指定対象と受けるダメージを分け合う}
+  分擔: {name: 肩代り, description: 対象が受けるダメージの一定割合を肩代わりする}
+  警戒: {name: 警戒, description: 警戒状態に入り、条件を満たした際に反撃または迎撃する}
   連擊: {description: 通常攻撃を2回行う}
   反擊: {description: 通常攻撃を受けた際、攻撃者に兵刃ダメージ}
   破陣: {description: 属性差の計算で敵の防御側の属性を無視}
   亂舞: {description: 通常攻撃が追加の対象にも及ぶ}
+  破軍: {name: 破軍, description: 攻撃時に防御の一部を無視、または破防ダメージを上昇させる}
   會心: {description: 兵刃ダメージの会心確率が上昇}
   奇謀: {description: 計略ダメージの奇策確率が上昇}
   會心傷害率: {name: 会心ダメージ率, description: 会心時の兵刃ダメージ倍率が上昇（基礎×2.0）}
@@ -73,6 +78,7 @@ statuses:
   離反: {description: 兵刃ダメージを与えた際、ダメージ量に応じて兵力を回復}
   攻心: {description: 計略ダメージを与えた際、ダメージ量に応じて兵力を回復}
   休養: {description: 毎ターン行動前に負傷兵を回復}
+  回生: {name: 回生, description: ダメージを受けた際に兵力を回復する}
   禁療: {description: 受ける回復量が低下}
   火傷: {description: 毎ターン行動前に計略ダメージを受ける（知略依存）}
   水攻: {description: 毎ターン行動前に計略ダメージを受ける（知略依存）}
@@ -80,6 +86,7 @@ statuses:
   潰走: {description: 毎ターン行動前に兵刃ダメージを受ける（武勇依存）}
   消沉: {description: 毎ターン行動前に計略ダメージを受ける（知略依存）}
   叛逃: {description: 毎ターン行動前にダメージを受ける（武勇と知略の高い方に依存、防御無視）}
+  恐慌: {name: 恐慌, description: 毎ターン行動前に計略ダメージを受ける（知略依存）}
   洞察: {description: すべての行動制限状態を無効化}
   免疫: {description: 特定の状態を無効化}
   援護: {description: 対象への通常攻撃を代わりに受ける}

@@ -29,12 +29,12 @@ DEFAULT_MODEL = MODEL_HAIKU
 
 CANONICAL_STATUSES = (
     "威壓 麻痺 封擊 無策 混亂 疲弊 畏縮 "
-    "閃避 抵禦 必中 先攻 "
-    "連擊 反擊 破陣 亂舞 "
+    "閃避 抵禦 必中 先攻 傭兵 分攤 分擔 警戒 "
+    "連擊 反擊 破陣 亂舞 破軍 "
     "會心 奇謀 "
     "離反 攻心 "
-    "休養 禁療 "
-    "火傷 水攻 中毒 潰走 消沉 叛逃 "
+    "休養 回生 禁療 "
+    "火傷 水攻 中毒 潰走 消沉 叛逃 恐慌 "
     "洞察 免疫 "
     "援護 挑釁 牽制"
 )
@@ -62,7 +62,7 @@ Translation style: 翻譯時，以三國志戰略版遊戲的技能描述口吻�
 
 Status effects — use ONLY these names in {status:name}:
 """ + CANONICAL_STATUSES + """
-Do NOT use synonyms (挑釁 not 嘲諷, 威壓 not 震懾, 混亂 not 恐慌, 封擊 not 繳械, 奇謀 not 奇策).
+Do NOT use synonyms (挑釁 not 嘲諷, 威壓 not 震懾, 封擊 not 繳械, 奇謀 not 奇策).
 
 Skill type — MUST be exactly one of: 被動, 主動, 指揮, 突擊, 兵種, 陣法 (never append 戰法)
 
