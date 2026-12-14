@@ -6,6 +6,7 @@ import { describe, expect, it } from 'vitest'
 import heroesData from '../../.build/heroes.json'
 import skillsData from '../../.build/skills.json'
 import { GUNRYAKU } from './gunryaku'
+import { playable } from './playable'
 import { isEquippableSkillType } from '../constants/gameData'
 import type { Hero, Skill } from '../composables/useData'
 import {
@@ -13,9 +14,10 @@ import {
   scenarioOffered, type GameSeasonTable,
 } from './gameSeason'
 
-const heroes = heroesData as unknown as Hero[]
-// The catalog as the page has it: skills.json and the 拓印 rows of the 時勢武英 table (useData).
-const skills = [...(skillsData as unknown as Skill[]), ...Object.values(GUNRYAKU.skills).map((s) => s.row as unknown as Skill)]
+// The catalog as the page has it (useData): the playable rows of heroes.json / skills.json, and the 拓印 rows of the
+// 時勢武英 table.
+const heroes = playable(heroesData as unknown as Hero[])
+const skills = [...playable(skillsData as unknown as Skill[]), ...Object.values(GUNRYAKU.skills).map((s) => s.row as unknown as Skill)]
 const keyOf = (row: { name: string; name_jp?: string | null }) => row.name_jp || row.name
 const seasons = gameSeasonsOf(heroes)
 const equippable = skills.filter((s) => isEquippableSkillType(s.type))

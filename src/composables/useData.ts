@@ -37,6 +37,8 @@ export interface Skill {
   is_event_skill?: boolean;
   brief_description?: string;
   related_stats?: string[];
+  // NPC-only entries (開荒 garrison) the engine needs but players cannot field; never listed on the site.
+  npc?: boolean;
 }
 
 export interface TroopAffinity {
@@ -100,17 +102,25 @@ export interface Hero {
   }
   traits?: Trait[]
   bingxue?: HeroBingxue | null
+  // NPC-only (開荒 garrison): kept in heroes.json for the engine, never listed on the site.
+  npc?: boolean
 }
 
 import heroesData from '../../.build/heroes.json'
 import skillsData from '../../.build/skills.json'
 import { GUNRYAKU } from '../lib/gunryaku'
+import { playable } from '../lib/playable'
 import statusesData from '../../.build/statuses.json'
 import bingxueData from '../../.build/bingxue.json'
 
-const heroes = ref<Hero[]>(heroesData && Array.isArray(heroesData) ? (heroesData as unknown as Hero[]) : [])
+const heroes = ref<Hero[]>(
+  heroesData && Array.isArray(heroesData) ? playable(heroesData as unknown as Hero[]) : []
+)
 // The PK3 拓印 skills are not catalog rows (the engine reads skills.json); their rows come with the 時勢武英 table.
-const skills = ref<Skill[]>([...(skillsData && Array.isArray(skillsData) ? (skillsData as unknown as Skill[]) : []), ...gunryakuSkillRows()])
+const skills = ref<Skill[]>([
+  ...(skillsData && Array.isArray(skillsData) ? playable(skillsData as unknown as Skill[]) : []),
+  ...gunryakuSkillRows(),
+])
 const statuses = ref<Record<string, any>>(statusesData || {})
 const bingxue = ref<Record<string, BingxueOption>>(
   (bingxueData as Record<string, BingxueOption>) || {}

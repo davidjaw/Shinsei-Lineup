@@ -39,9 +39,11 @@ def check() -> list[str]:
         if not h.get("name"):
             errors.append(f"Hero missing name: {h}")
             continue
-        if not h.get("stats"):
+        # NPC-only heroes (npc: true, 開荒 garrison) are engine rows the site never lists: no portrait, and their
+        # stats come from the battle's panels until a base-stat source exists.
+        if not h.get("stats") and not h.get("npc"):
             errors.append(f"Hero '{h['name']}' missing stats")
-        if not h.get("portrait"):
+        if not h.get("portrait") and not h.get("npc"):
             errors.append(f"Hero '{h['name']}' missing portrait")
         if not h.get("faction"):
             errors.append(f"Hero '{h['name']}' missing faction")

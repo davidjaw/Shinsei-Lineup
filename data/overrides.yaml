@@ -2172,6 +2172,48 @@ skills:
         max: 1.72
     is_event_skill: true
     _action: add
+  # NPC-only (開荒 garrison) skills, owner 2026-12-14: in cfg (24052-24054) with no numbers and not on game8. Added for the
+  # engine's lineup compiler (names / type / rarity); npc: true keeps them off the site (src/composables/useData.ts).
+  # Numbers are unknown: the engine fits them from gold (q-author-pve-names), so the text names no value.
+  五龍城忠弓:
+    _action: add
+    npc: true
+    name: 五龍城忠弓
+    type: 指揮
+    rarity: A
+    activation_rate: 100%
+    target: 敵軍單體
+    description: 戰鬥第2、4、6回合，使敵軍單體獲得{status:禁療}和{status:潰走}狀態（傷害率受武勇影響），持續數回合（數值未定）
+    tags:
+    - 施加狀態
+    - 指揮效果
+    - 武勇系
+  犬山離弦:
+    _action: add
+    npc: true
+    name: 犬山離弦
+    type: 被動
+    rarity: A
+    activation_rate: 100%
+    target: 敵軍單體
+    description: 受到傷害時，有一定機率（數值未定）使隨機敵軍單體進入{status:無策}狀態，持續1回合
+    tags:
+    - 控制
+    - 施加狀態
+  梅雪縱橫:
+    _action: add
+    npc: true
+    name: 梅雪縱橫
+    type: 指揮
+    rarity: A
+    activation_rate: 100%
+    target: 敵軍單體
+    description: 戰鬥第3、5回合，使敵軍單體進入{status:混亂}狀態，持續1回合。戰鬥第4回合，對敵軍群體（2-3人）施加{status:水攻}狀態，每回合持續造成傷害（傷害率受智略影響，數值未定），持續2回合
+    tags:
+    - 控制
+    - 施加狀態
+    - 指揮效果
+    - 智略系
 bingxue:
   強靭:
     vars:
@@ -4464,3 +4506,23 @@ heroes:
         - 明鏡
         - 不惑
     _action: add
+  穴山信君:
+    # NPC-only (開荒 garrison; not in cfg), owner 2026-12-14. Traits and 固有 from the engine's catalog/pve/garrison.yaml
+    # (nobuDB garrison data); stats unknown (gold battles carry panels). npc: true keeps him off the site.
+    _action: add
+    npc: true
+    name: 穴山信君
+    rarity: 4
+    faction: 武田
+    clan: 武田家
+    unique_skill: 梅雪縱橫
+    traits:
+    - name: 馬術II
+      description: 部隊的騎兵等級上升2級
+      active: true
+    - name: 武威I
+      description: 武勇提高2%
+      active: true
+    - name: 看破II
+      description: 受到謀略傷害減少3.3%
+      active: true
