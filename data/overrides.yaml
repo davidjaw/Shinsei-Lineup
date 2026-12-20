@@ -2237,6 +2237,33 @@ heroes:
     # 11-11 balance patch: 統率 growth 1.28 → 1.66 (Lv1 64 + 49 × growth: 127 → 145).
     stats:
       lea: 145
+  甘粕景持:
+    # game8 gives 急速Ⅱ; the battle reports print 靈巧III, 3.00 % (17 of 17). The list replaces the crawled one whole:
+    # only this trait differs, the other three are the trait table's own entries.
+    traits:
+    - name: 牢固Ⅲ
+      name_jp: 牢固Ⅲ
+      description: 受傷害降低{var:reduction}
+      vars:
+        reduction: 0.02
+      active: true
+    - name: 氣勢Ⅱ
+      name_jp: 気勢Ⅱ
+      description: 會心傷害率提高6%
+      vars:
+        crit_damage: 0.06
+      active: true
+    - name: 靈巧Ⅲ
+      name_jp: 急速Ⅲ
+      description: 速度提高{var:speed_bonus}
+      vars:
+        speed_bonus: 0.03
+      active: true
+    - name: 炮術Ⅱ
+      name_jp: 砲術Ⅱ
+      description: 部隊的鐵炮等級增加2
+      vars: {}
+      active: true
   お江:
     traits:
     - name: 花枝招展
