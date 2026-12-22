@@ -2214,11 +2214,10 @@ skills:
     - 施加狀態
     - 指揮效果
     - 智略系
-  # 足利義輝 (owner's announcement screenshots, 2026-12-22): not in cfg 1794313435602 and not released. npc: true keeps the hero
-  # and both skills off the site until release; the engine reads them from .build. On release: portrait, 兵學, season, drop npc.
+  # 足利義輝 (owner's announcement screenshots, 2026-12-22): not in cfg 1794313435602 yet; shown on the site by the owner's word.
+  # Missing until the game has him: 兵學 and the official Japanese text.
   公方之太刀:
     _action: add
-    npc: true
     name: 公方之太刀
     type: 指揮
     rarity: S
@@ -2257,7 +2256,6 @@ skills:
     is_unique: true
   天下靜謐:
     _action: add
-    npc: true
     name: 天下靜謐
     type: 主動
     rarity: S
@@ -4621,10 +4619,10 @@ heroes:
       description: 受到謀略傷害減少3.3%
       active: true
   足利義輝:
-    # Announced, not released (owner's screenshots, 2026-12-22); npc: true keeps him off the site. Lv50 stats = Lv1 + 49 x growth.
+    # Announced (owner's screenshots, 2026-12-22). Lv50 stats = Lv1 + 49 x growth. 兵學 unknown.
     _action: add
-    npc: true
     name: 足利義輝
+    portrait: https://assets.shinsen-stats.app/officers/ashikaga-yoshiteru-v1.webp
     rarity: 5
     cost: 7
     faction: 群雄

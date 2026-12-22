@@ -39,6 +39,15 @@ export const TAG_COLORS: Record<ChangelogTag, string> = {
 
 export const CHANGELOG: ChangelogVersion[] = [
   {
+    version: '0.5.18',
+    date: '2026-12-22',
+    entries: [
+      { tag: 'data', text: '新增武將「足利義輝」，以及戰法「公方之太刀」、「天下靜謐」（數值依上線前公告；兵學尚未公布，之後補上）' },
+      { tag: 'data', text: '甘粕景持的特性改為「靈巧Ⅲ」' },
+      { tag: 'data', text: '狀態說明補上傭兵、分攤、分擔、警戒、破軍、回生、恐慌' },
+    ],
+  },
+  {
     version: '0.5.17',
     date: '2026-12-06',
     entries: [

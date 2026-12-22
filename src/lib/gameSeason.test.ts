@@ -156,8 +156,8 @@ describe('what a season offers', () => {
 
   it('in the real catalog: S1 offers the 133 S1 heroes, PK every hero', () => {
     const count = (selected: string) => heroes.filter((h) => gameSeasonOffered(seasons.hero(h), selected)).length
-    expect([count('S1'), count('S2'), count('S3'), count('PK')]).toEqual([133, 141, 149, 167])
-    expect([count('PK1'), count('PK2'), count('PK3')]).toEqual([167, 167, 167])
+    expect([count('S1'), count('S2'), count('S3'), count('PK')]).toEqual([133, 141, 149, 168])
+    expect([count('PK1'), count('PK2'), count('PK3')]).toEqual([168, 168, 168])
   })
 
   it('offers a skill bound to one 劇本 there only (PK1\'s 甲斐弓騎兵·拓, PK3\'s 拓印), any other skill as its pool says', () => {
