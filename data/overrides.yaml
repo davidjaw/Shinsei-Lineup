@@ -2214,6 +2214,73 @@ skills:
     - 施加狀態
     - 指揮效果
     - 智略系
+  # 足利義輝 (owner's announcement screenshots, 2026-12-22): not in cfg 1794313435602 and not released. npc: true keeps the hero
+  # and both skills off the site until release; the engine reads them from .build. On release: portrait, 兵學, season, drop npc.
+  公方之太刀:
+    _action: add
+    npc: true
+    name: 公方之太刀
+    type: 指揮
+    rarity: S
+    target: 敵軍全體(3人)
+    activation_rate: 100%
+    description: 戰鬥開始時架起太刀，對敵軍全體各施加{var:stacks}層劍壓：其普通攻擊時有{var:proc_rate}機率（{scale:武勇}）消耗1層劍壓並對其造成兵刃傷害（傷害率{var:dmg_rate}），同時有{var:block_rate}機率（{scale:武勇}）阻止本次普通攻擊。每有一名敵軍劍壓耗盡時，使自身普通攻擊傷害提升{var:na_dmg_up}（{scale:武勇}）
+    commander_description: 所有劍壓均消耗完時，使敵軍全體造成傷害降低{var:commander_dmg_down}（{scale:武勇}），持續{var:commander_duration}回合
+    brief_description: 敵軍普攻時消耗劍壓造成傷害，並有機率阻止普攻
+    tags:
+    - 兵刃傷害
+    - 控制
+    - 指揮效果
+    - 條件觸發
+    - 武勇系
+    - 大將技
+    raw_text: 公方之太刀 指揮戰法 控制 戰鬥開始時架起太刀，對敵軍全體各施加3層劍壓：其普通攻擊時有22.5%→45%機率（受武勇影響）消耗1層劍壓並對其造成兵刃傷害（傷害率62.5%→125%），同時有16.5%→33%機率（受武勇影響）阻止本次普通攻擊。每有一名敵軍劍壓耗盡時，使自身普通攻擊傷害提升7.5%→15%（受武勇影響） 大將技：所有劍壓均消耗完時，使敵軍全體造成傷害降低5%→10%（受武勇影響），持續2回合
+    vars:
+      stacks: 3
+      proc_rate:
+        base: 0.225
+        max: 0.45
+      dmg_rate:
+        base: 0.625
+        max: 1.25
+      block_rate:
+        base: 0.165
+        max: 0.33
+      na_dmg_up:
+        base: 0.075
+        max: 0.15
+      commander_dmg_down:
+        base: 0.05
+        max: 0.1
+      commander_duration: 2
+    unique_hero: 足利義輝
+    is_unique: true
+  天下靜謐:
+    _action: add
+    npc: true
+    name: 天下靜謐
+    type: 主動
+    rarity: S
+    target: 我軍群體(2人)
+    activation_rate: 40%
+    description: 恢復我軍群體（2人）兵力（恢復率{var:heal_rate}，{scale:武勇}），並使兵力較低的單體受到傷害降低{var:taken_down}（{scale:統率}），持續{var:duration}回合
+    brief_description: 治療我軍2人，並使兵力較低者減傷
+    tags:
+    - 治療
+    - 增益
+    - 主動發動
+    - 武勇系
+    - 統率系
+    raw_text: 天下靜謐 主動戰法 發動率：40% 治療 恢復我軍群體2人兵力（恢復率59%→118%，受武勇影響），並使兵力較低的單體受到傷害降低8%→16%（受統率影響），持續1回合
+    vars:
+      heal_rate:
+        base: 0.59
+        max: 1.18
+      taken_down:
+        base: 0.08
+        max: 0.16
+      duration: 1
+    source_hero: 足利義輝
 bingxue:
   強靭:
     vars:
@@ -4552,4 +4619,36 @@ heroes:
       active: true
     - name: 看破II
       description: 受到謀略傷害減少3.3%
+      active: true
+  足利義輝:
+    # Announced, not released (owner's screenshots, 2026-12-22); npc: true keeps him off the site. Lv50 stats = Lv1 + 49 x growth.
+    _action: add
+    npc: true
+    name: 足利義輝
+    rarity: 5
+    cost: 7
+    faction: 群雄
+    clan: 足利家
+    gender: 男
+    stats:
+      lea: 164
+      val: 200
+      int: 128
+      pol: 93
+      cha: 90
+      spd: 88
+    unique_skill: 公方之太刀
+    teachable_skill: 天下靜謐
+    traits:
+    - name: 武門棟梁
+      description: 戰鬥開始時，徵收敵方大將武器，並有15%機率（受武勇影響）徵收敵方各副將武器（每個副將單獨判定）
+      active: true
+    - name: 劍豪將軍
+      description: 前5回合，自身造成的兵刃傷害提高5%，若裝備大典太光世、數珠丸恒次、三日月宗近、童子切安綱或鬼丸國綱其中之一時，效果額外提升至7%
+      active: true
+    - name: 槍術Ⅱ
+      description: 部隊的足輕等級增加2
+      active: true
+    - name: 武威Ⅱ
+      description: 武勇提高2.5%
       active: true
