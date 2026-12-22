@@ -39,6 +39,14 @@ export const TAG_COLORS: Record<ChangelogTag, string> = {
 
 export const CHANGELOG: ChangelogVersion[] = [
   {
+    version: '0.5.19',
+    date: '2026-12-22',
+    entries: [
+      { tag: 'ui', text: '左側選單上方可以直接前往真實戰報站和模擬對戰站，也能加入 Discord 社群' },
+      { tag: 'ui', text: '左側選單移除尚未推出的「武將資料庫」與「戰鬥模擬」；想模擬對戰，請到模擬對戰站' },
+    ],
+  },
+  {
     version: '0.5.18',
     date: '2026-12-22',
     entries: [

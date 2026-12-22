@@ -14,7 +14,6 @@ import SharesView from '../views/SharesView.vue'
 import ProposalsView from '../views/ProposalsView.vue'
 import GachaLogPage from '../views/GachaLogPage.vue'
 import SettingsView from '../views/SettingsView.vue'
-import ComingSoon from '../views/ComingSoon.vue'
 
 const routes: RouteRecordRaw[] = [
   {
@@ -73,12 +72,6 @@ const routes: RouteRecordRaw[] = [
         name: 'settings',
         component: SettingsView,
         meta: { title: '設定', description: '語系、外觀、帳號設定。' },
-      },
-      {
-        path: 'coming-soon/:topic?',
-        name: 'comingSoon',
-        component: ComingSoon,
-        meta: { title: '即將推出' },
       },
     ],
   },

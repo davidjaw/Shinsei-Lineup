@@ -118,30 +118,9 @@ const router = useRouter()
 const sidebarCollapsed = ref(false)
 const sidebarMobileOpen = ref(false)
 
-// Title / description for the shared PageHeader. Routes declare these
-// statically via meta; the coming-soon page picks dynamic values per :topic.
-const COMING_SOON_META: Record<string, { title: string; description: string }> = {
-  'battle-sim': {
-    title: '戰鬥模擬',
-    description: '依照雙方陣容自動推演戰鬥流程；老實說目前八字沒半撇，先別期待。',
-  },
-  'hero-db': {
-    title: '武將資料庫',
-    description: '橫向比較各武將屬性、適性與「精選隊伍」上的人氣度；不做配置建議，純資料呈現。目前仍在開發中。',
-  },
-}
-const pageTitle = computed<string>(() => {
-  if (route.name === 'comingSoon') {
-    const topic = String(route.params.topic ?? '')
-    return COMING_SOON_META[topic]?.title ?? '即將推出'
-  }
-  return String(route.meta.title ?? route.name ?? '')
-})
+// Title / description for the shared PageHeader, declared by the routes via meta.
+const pageTitle = computed<string>(() => String(route.meta.title ?? route.name ?? ''))
 const pageDescription = computed<string | undefined>(() => {
-  if (route.name === 'comingSoon') {
-    const topic = String(route.params.topic ?? '')
-    return COMING_SOON_META[topic]?.description ?? '此功能尚未上線。'
-  }
   const d = route.meta.description
   return typeof d === 'string' ? d : undefined
 })
