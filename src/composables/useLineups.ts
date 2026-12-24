@@ -38,6 +38,9 @@ export interface RoleData {
   // PK3 時勢武英 picks, cfg ids (../lib/gunryaku.ts); empty for a hero with none. A team stored before them
   // (proposals, variants) may lack the field, so readers take it as `?? []`.
   gunryaku: number[]
+  // 主義: the id picked on the paid site for this hero, or null. This site only keeps it with the hero (a stored team
+  // may lack the field).
+  ism: number | null
 }
 
 export interface Lineup {
@@ -64,6 +67,7 @@ export const emptyRole = (): RoleData => ({
   breakthrough: 0,
   bingxue: emptyBingxue(),
   gunryaku: [],
+  ism: null,
 })
 
 export const makeTeam = (idx: number): Lineup => ({

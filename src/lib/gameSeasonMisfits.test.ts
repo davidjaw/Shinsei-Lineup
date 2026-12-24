@@ -24,6 +24,7 @@ const role = (h: string | null, s1: string | null = null, s2: string | null = nu
   breakthrough: 3,
   bingxue: { direction: '武略', major: 'x', minors: [{ name: 'y', level: 1 }] },
   gunryaku: [],
+  ism: null,
 })
 
 // 伊達政宗 PK, 織田信長 S1, 阿江 universal; 疑兵盜城 S2 (event), 紅蓮之炎 S1 (信長's), 龍騎兵 PK (政宗's),

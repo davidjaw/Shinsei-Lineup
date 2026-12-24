@@ -174,7 +174,7 @@ import GachaSpectatorView from '../components/GachaSpectatorView.vue'
 import { useData, Hero, Skill } from '../composables/useData'
 
 import { ShareableData, ShareableLineup } from '../constants/gameData'
-import { useLineups, defaultStats, isEmptyTeam, type Lineup, type RoleData } from '../composables/useLineups'
+import { useLineups, isEmptyTeam, type Lineup, type RoleData } from '../composables/useLineups'
 import { useGroups } from '../composables/useGroups'
 import { MAX_TEAMS_PER_GROUP } from '../types/group'
 import { useGroupPersistence } from '../composables/useGroupPersistence'
@@ -190,7 +190,7 @@ import { useActiveProfile } from '../composables/useActiveProfile'
 import { useDialogs } from '../composables/useDialogs'
 import { useProposals } from '../composables/useProposals'
 import { applyConflictResolution } from '../lib/teamConflicts'
-import { SKILL_SLOT_SEQUENCE, conflictingSkills, mayCarry, setRoleSkill, snapshotTeam } from '../lib/lineup'
+import { SKILL_SLOT_SEQUENCE, conflictingSkills, mayCarry, setRoleHero, setRoleSkill, snapshotTeam } from '../lib/lineup'
 import { tuoSkill } from '../lib/gunryaku'
 import type { ImportConflictResolution } from '../types/group'
 import { useChangelog } from '../composables/useChangelog'
@@ -385,19 +385,7 @@ const handleSkillSlotDrop = (targetRole: Role, sourceRole: Role, sourceSlotIdx: 
 // lives here (the explicit user-assignment path) rather than in a LineupSlot
 // watch, so that switching teams or restoring saved data — which also change
 // props.hero — never wipe the user's 突破/屬性/戰法/兵學.
-const assignHeroToRole = (role: Role, hero: Hero) => {
-  const slot = currentLineup.value[role]
-  if (slot.hero?.name === hero.name) return
-  slot.hero = hero
-  // Fall back to defaultStats for any key the hero data is missing, so the
-  // single source of truth lives in useLineups (no divergent literals).
-  slot.stats = { ...defaultStats, ...hero.stats }
-  slot.breakthrough = 0
-  slot.skill1 = null
-  slot.skill2 = null
-  slot.bingxue = { direction: null, major: null, minors: [] }
-  slot.gunryaku = []
-}
+const assignHeroToRole = (role: Role, hero: Hero) => setRoleHero(currentLineup.value[role], hero)
 
 const selectHeroFromLibrary = (hero: Hero) => {
   if (currentSelectingHeroRole.value) {

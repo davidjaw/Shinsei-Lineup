@@ -51,6 +51,10 @@ export const isUntouchedShareableGroup = (g: { name: string; teams: ShareableLin
     && SKILL_KEYS.every((key) => !t[key])
     && t.name === makeTeam(i).name)
 
+/** A saved 主義 as it came: this site has no table to check it against. */
+export const readIsm = (value: unknown): number | null =>
+  Number.isSafeInteger(value) && (value as number) > 0 ? (value as number) : null
+
 const serializeBx = (bx: BingxueActive): ShareableBingxue => ({
   d: bx.direction,
   m: bx.major,
@@ -82,6 +86,7 @@ export function makeSerializer(deps: SerializeDeps) {
       [`${prefix}_bx`]: serializeBx(r.bingxue),
       // 時勢武英 only when picked, so a lineup without them encodes byte-identically to before.
       ...(r.gunryaku?.length ? { [`${prefix}_gr`]: [...r.gunryaku] } : {}),
+      ...(r.hero && r.ism ? { [`${prefix}_is`]: r.ism } : {}),
     }) as Partial<ShareableLineup>
 
   const serializeLineup = (l: Lineup): ShareableLineup => ({
@@ -240,6 +245,7 @@ const restoreRoleInto = (
 
   // 時勢武英: only what the hero's table allows (a pick the table dropped goes quietly, as an unchecked minor would).
   role.gunryaku = normalizeGunryaku(h.name_jp, safeL[`${prefix}_gr`] as unknown[] | undefined)
+  role.ism = readIsm(safeL[`${prefix}_is`])
 }
 
 // Build a fresh Lineup from a ShareableLineup. Used by the v3/v4 groups

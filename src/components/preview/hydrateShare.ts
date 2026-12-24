@@ -4,7 +4,7 @@
 // the preview is read-only and must not perturb the active group.
 
 import type { ShareableData, ShareableLineup } from '../../constants/gameData'
-import { shareableGroupsInBlob } from '../../lib/lineupSerialize'
+import { readIsm, shareableGroupsInBlob } from '../../lib/lineupSerialize'
 import type { Hero, Skill } from '../../composables/useData'
 import type { Lineup, RoleData } from '../../composables/useLineups'
 import { makeTeam } from '../../composables/useLineups'
@@ -45,6 +45,7 @@ const restoreRole = (
     }
   }
   role.gunryaku = normalizeGunryaku(role.hero?.name_jp, safeL[`${prefix}_gr`] as unknown[] | undefined)
+  role.ism = role.hero && readIsm(safeL[`${prefix}_is`])
 }
 
 const hydrateTeam = (l: ShareableLineup, idx: number, inputs: HydrateInputs): Lineup => {

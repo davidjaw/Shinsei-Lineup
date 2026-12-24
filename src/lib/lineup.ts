@@ -2,8 +2,8 @@
 // Kept dependency-free (no Vue, no Supabase) so it can be imported anywhere
 // without ordering hazards.
 
-import type { Lineup, RoleData } from '../composables/useLineups'
-import type { Skill } from '../composables/useData'
+import { defaultStats, type Lineup, type RoleData } from '../composables/useLineups'
+import type { Hero, Skill } from '../composables/useData'
 import { skillIdentity, syncTuoPicks, tuoSkill } from './gunryaku'
 
 export type SkillSlot = 1 | 2
@@ -53,7 +53,7 @@ export const conflictingSkills = (team: Lineup): Set<string> => {
   return new Set([...Object.values(buckets), ...tuoPairs].filter((names) => names.length > 1).flat())
 }
 
-/** Clear a slot the way its ✕ button does (LineupSlot.removeHero): the hero with its 戰法, 突破, 兵學 and 時勢武英. */
+/** Clear a slot the way its ✕ button does (LineupSlot.removeHero): the hero with its 戰法, 突破, 兵學, 時勢武英 and 主義. */
 export const clearHeroSlot = (role: RoleData): void => {
   role.hero = null
   role.skill1 = null
@@ -61,6 +61,16 @@ export const clearHeroSlot = (role: RoleData): void => {
   role.breakthrough = 0
   role.bingxue = { direction: null, major: null, minors: [] }
   role.gunryaku = []
+  role.ism = null
+}
+
+/** Puts another hero into a slot: on its base stats, with nothing of the hero before it. The same hero changes nothing. */
+export const setRoleHero = (role: RoleData, hero: Hero): void => {
+  if (role.hero?.name === hero.name) return
+  clearHeroSlot(role)
+  role.hero = hero
+  // defaultStats for any key the hero's data is missing.
+  role.stats = { ...defaultStats, ...hero.stats }
 }
 
 /** Deep-clone a Lineup so callers can mutate the snapshot without aliasing

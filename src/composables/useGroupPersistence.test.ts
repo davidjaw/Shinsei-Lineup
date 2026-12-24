@@ -731,3 +731,22 @@ describe('nothing local', () => {
     expectNoWrites()
   })
 })
+
+describe('主義 picked on the paid site', () => {
+  it('is still there in the local save and in the cloud push after an edit here', async () => {
+    await seedLocal()
+    const blob = JSON.parse(localStorage.getItem(STORAGE_KEY)!) as ShareableData
+    blob.workspaces!.free!.groups![0].teams[0].m_is = 1147
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(blob))
+    signIn('userA', 'sessA')
+    const app = await load()
+    cloud.list.mockResolvedValue(localGroups(app).map((g) => row(g.id === 'f_g_1' ? { ...g, teams: [{ ...g.teams[0], m_is: 1147 }] } : g)))
+    await app.tryBootstrapCloudSync()
+    expect(app.cloudMerge.value).toBeNull()
+    app.enableAutosave()
+    await editAndPush(app)
+    const local = JSON.parse(localStorage.getItem(STORAGE_KEY)!) as ShareableData
+    expect(local.workspaces!.free!.groups![0].teams[0].m_is).toBe(1147)
+    expect(lastArg<ShareableGroup>(cloud.patch.mock.calls[0]).teams[0].m_is).toBe(1147)
+  })
+})

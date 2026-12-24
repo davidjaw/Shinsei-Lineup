@@ -47,7 +47,7 @@
             @hero-drag-start="$emit('hero-drag-start', slot.role)"
             @hero-drag-end="$emit('hero-drag-end')"
             @hero-drop="$emit('hero-drop', slot.role)"
-            @hero-removed="$emit('hero-removed')"
+            @hero-removed="() => { clearHeroSlot(currentLineup[slot.role]); $emit('hero-removed') }"
           />
         </div>
       </div>
@@ -96,7 +96,7 @@ import HeroLibrary from '../HeroLibrary.vue'
 import SkillLibrary from '../SkillLibrary.vue'
 import type { Hero, Skill } from '../../composables/useData'
 import type { Lineup } from '../../composables/useLineups'
-import { setRoleSkill } from '../../lib/lineup'
+import { clearHeroSlot, setRoleSkill } from '../../lib/lineup'
 import type { GameSeasonRole, GameSeasonSlotMark } from '../../lib/gameSeasonMisfits'
 
 export type Role = 'main' | 'vice1' | 'vice2'
