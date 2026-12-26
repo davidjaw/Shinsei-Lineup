@@ -77,6 +77,16 @@ skills:
   陣前無我:
     vars:
       heal_rate: 2.78
+  冷徹無情:
+    # Publisher's balance notice of 2026-04-22: the troop limit 50% becomes 75% (50% after the first time), 2 rounds, 4 as
+    # 大將; the stale data had 50% and 4 rounds for everybody. Wording as the game's (cfg 20042 tips).
+    description: 對敵軍群體（2人）造成兵刃傷害（傷害率{var:dmg_rate}，額外受目標損失兵力影響，最多提高{var:extra_dmg_rate}），若對方兵力低於{var:troop_threshold}（首次觸發後，改為{var:troop_threshold_after}）時，自身主動戰法發動機率增加{var:activation_buff}，最多疊加{var:max_stack}次，持續{var:activation_buff_duration}回合
+    commander_description: 發動機率增加效果持續回合增加至{var:commander_buff_duration}
+    vars:
+      troop_threshold: 0.75
+      troop_threshold_after: 0.5
+      activation_buff_duration: 2
+      commander_buff_duration: 4
   楼岸一番:
     # Publisher's balance notice of 2026-05-13: damage 84%→168% becomes 94%→188%; the stale data had the old rate.
     vars:
