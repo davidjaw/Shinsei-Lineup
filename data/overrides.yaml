@@ -8,8 +8,11 @@ skills:
     # 統率 while own troops are not the highest on the field.
     description: 戰鬥中，使友軍群體（2人）造成傷害提高{var:outgoing_buff}（{scale:統率}）。 回合結束時，若敵方部隊總兵力首次低於{var:commander_threshold}，自身每回合行動時恢復兵力（治療率{var:heal_rate}，{scale:智略}）
     commander_description: 恢復自身兵力不再需要條件，且自身兵力不為全場最高時，恢復兵力改為受統率影響
+    # The enemy limit is still 35%→70% by level (the publisher's notice of 2026-11-11 prints it before and after).
     vars:
-      commander_threshold: 0.7
+      commander_threshold:
+        base: 0.35
+        max: 0.7
       heal_rate: 0.7
   天下御免:
     # 11-11 balance patch: 208% (大將技 248%), and a hit on an enemy 副將 steals 30 統率 for 2 rounds (2 stacks).
@@ -74,6 +77,32 @@ skills:
   陣前無我:
     vars:
       heal_rate: 2.78
+  楼岸一番:
+    # Publisher's balance notice of 2026-05-13: damage 84%→168% becomes 94%→188%; the stale data had the old rate.
+    vars:
+      damage_rate:
+        base: 0.94
+        max: 1.88
+  傲岸不遜:
+    # Publisher's balance notice of 2026-05-13: damage 59%→118% becomes 62%→124%; the stale data had the old rate.
+    vars:
+      dmg_rate:
+        base: 0.62
+        max: 1.24
+  剛の武者:
+    # Publisher's balance notice of 2026-05-13: the cut of the next 謀略 damage 37.5%→75% becomes 45%→90%; the stale
+    # data had the old one.
+    vars:
+      tactic_debuff:
+        base: 0.45
+        max: 0.9
+  覇王の右筆:
+    # Publisher's balance notice of 2026-05-13: damage 120% becomes 126% at max level; it prints no level 1 value, game8
+    # prints 63%→126%. The stale data had 60%→120%.
+    vars:
+      dmg_rate:
+        base: 0.63
+        max: 1.26
   軍神:
     # Buffed in game: the full-stack bonus is 80%→160% (game8, in-game 160% confirmed); the stale data had 70%→140%.
     # The stack chance is 33%→66% (武勇-scaled), per the game text; the stale data had 30%→60%.
