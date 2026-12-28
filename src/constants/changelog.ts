@@ -40,7 +40,7 @@ export const TAG_COLORS: Record<ChangelogTag, string> = {
 export const CHANGELOG: ChangelogVersion[] = [
   {
     version: '0.5.20',
-    date: '2026-12-28',
+    date: '2026-12-29',
     entries: [
       { tag: 'data', text: '足利義輝已在遊戲登場，補上他可選的兵學' },
       { tag: 'data', text: '更正 33 位武將的 50 級屬性與部分武將的可選兵學；真柄直隆的槍術由 Ⅱ 改為 Ⅲ' },
