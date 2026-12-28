@@ -16,7 +16,9 @@ import {
   type BingxueActive,
 } from '../composables/useLineups'
 import { findHeroByKey, findSkillByKey } from './catalogLookup'
+import { freePointsTotal } from './freePoints'
 import { normalizeGunryaku } from './gunryaku'
+import { restoredStats, savedPoints } from './savedPoints'
 import { DEFAULT_GROUP_NAME, MAX_TEAMS_PER_GROUP } from '../types/group'
 import type { IncomingGroup, WorkspaceIncoming } from '../composables/useGroups'
 import {
@@ -61,6 +63,12 @@ const serializeBx = (bx: BingxueActive): ShareableBingxue => ({
   n: bx.minors.map((mi) => ({ n: mi.name, l: mi.level })),
 })
 
+/** `<p>_pt`, for a hero whose base is known. Written with no point given too (`{}`): that says the stats hold none. */
+const pointsKey = (r: RoleData, prefix: string): Record<string, unknown> => {
+  const points = r.hero ? savedPoints(r.hero, r.stats) : null
+  return points ? { [`${prefix}_pt`]: points } : {}
+}
+
 // Factory: returns serializers bound to a heroes/skills lookup. Caller passes
 // the current data refs (e.g. from useData) — the maps are built once and
 // reused across all roles in a save round.
@@ -82,6 +90,7 @@ export function makeSerializer(deps: SerializeDeps) {
       [`${prefix}_s1`]: toJpSkill(r.skill1?.name),
       [`${prefix}_s2`]: toJpSkill(r.skill2?.name),
       [`${prefix}_st`]: r.stats,
+      ...pointsKey(r, prefix),
       [`${prefix}_bt`]: r.breakthrough,
       [`${prefix}_bx`]: serializeBx(r.bingxue),
       // 時勢武英 only when picked, so a lineup without them encodes byte-identically to before.
@@ -211,24 +220,12 @@ const restoreRoleInto = (
     }
   }
 
-  // Re-anchor saved stats on the hero's current base and round only the free-
-  // point bonus. A base that changed after saving (柳生宗嚴 133.89 → 134 in
-  // 0.5.5) otherwise leaves phantom ±0.x bonuses; rounding the absolute value
-  // instead would break heroes whose base is legitimately x.5 (伊達政宗).
-  const st = safeL[`${prefix}_st`] as RoleData['stats'] | undefined
-  if (st) {
-    const base = (h.stats ?? {}) as Record<string, number>
-    role.stats = Object.fromEntries(
-      Object.entries(st).map(([k, v]) => {
-        const b = base[k] ?? 0
-        const bonus = typeof v === 'number' ? Math.round(v - b) : 0
-        return [k, b + (Number.isFinite(bonus) ? bonus : 0)]
-      }),
-    ) as RoleData['stats']
-  }
-
   const bt = safeL[`${prefix}_bt`]
   if (typeof bt === 'number') role.breakthrough = Math.max(0, Math.min(5, bt))
+
+  // Points on today's base, not the stats as they were (saved-points). A side with a 兵種 is a simulation's: it has stats alone.
+  const stats = restoredStats(h, { pt: safeL[`${prefix}_pt`], st: safeL[`${prefix}_st`] }, freePointsTotal(h, role.breakthrough), 'tt' in safeL)
+  if (stats) role.stats = stats
 
   const bx = safeL[`${prefix}_bx`] as
     | { d?: string; m?: string; n?: { n: string; l: number }[] }

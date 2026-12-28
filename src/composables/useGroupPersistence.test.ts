@@ -294,6 +294,59 @@ describe('whether stored meta is trusted', () => {
     expect(cloud.patch).toHaveBeenCalled()
   })
 
+  // The seeded groups lack every key this version writes (stats, points), as an older save does.
+  const syncedByOlderVersion = async (): Promise<Loaded> => {
+    await seedLocal()
+    const { groupContentHash } = await import('../lib/lineupGroups')
+    const blob = JSON.parse(localStorage.getItem(STORAGE_KEY)!) as ShareableData
+    const [free, inventory] = [blob.workspaces!.free!.groups![0], blob.workspaces!.inventory!.groups![0]]
+    localStorage.setItem(metaKey('userA'), JSON.stringify({ session: 'sessA', rows: {
+      f_g_1: { ...rows.f_g_1, contentHash: groupContentHash(free.name, free.teams!), sortOrder: 0 },
+      i_g_1: { ...rows.i_g_1, contentHash: groupContentHash(inventory.name, inventory.teams!), sortOrder: 1 },
+    } }))
+    signIn('userA', 'sessA')
+    return load()
+  }
+
+  it('does not read what a restore changed as an edit: only the edited group is sent', async () => {
+    const app = await syncedByOlderVersion()
+    await app.tryBootstrapCloudSync()
+    await editAndPush(app)
+    expect(cloud.patch.mock.calls.map((c) => c.slice(-3)[0])).toEqual(['row_f_g_1'])
+  })
+
+  it('stores the restored form with the meta that hashes it, on a visit with no edit', async () => {
+    const app = await syncedByOlderVersion()
+    await app.tryBootstrapCloudSync()
+    const { groupContentHash } = await import('../lib/lineupGroups')
+    const free = (JSON.parse(localStorage.getItem(STORAGE_KEY)!) as ShareableData).workspaces!.free!.groups![0]
+    const meta = JSON.parse(localStorage.getItem(metaKey('userA'))!) as { rows: Record<string, { contentHash: string }> }
+    expect(free.teams![0]).toHaveProperty('m_pt')
+    expect(meta.rows.f_g_1.contentHash).toBe(groupContentHash(free.name, free.teams!))
+  })
+
+  it('still sends an edit made between the restore and the sign-in check', async () => {
+    const app = await syncedByOlderVersion()
+    app.restoreFromLocalStorage()
+    app.enableAutosave()
+    app.useGroups().workspaces.free.groups[0].name = '快手'
+    await app.tryBootstrapCloudSync()
+    app.flushLocalAutosave()
+    await app.flushPendingCloudPush()
+    expect(cloud.patch.mock.calls.map((c) => c.slice(-3)[0])).toEqual(['row_f_g_1'])
+  })
+
+  it('takes a stale lock on a row that already holds this content as no conflict', async () => {
+    const app = await syncedByOlderVersion()
+    await app.tryBootstrapCloudSync()
+    cloud.patch.mockImplementation(async (...args: unknown[]) => {
+      const [, , patch] = args.slice(-3) as [string, string, ShareableGroup]
+      return { kind: 'conflict', serverRow: row({ id: 'f_g_1', name: patch.name, teams: patch.teams! }) }
+    })
+    await editAndPush(app)
+    expect(app.cloudConflict.value).toBeNull()
+  })
+
   it('does not trust the same account after another sign-in', async () => {
     await seedLocal()
     localStorage.setItem(metaKey('userA'), JSON.stringify({ session: 'old', rows }))

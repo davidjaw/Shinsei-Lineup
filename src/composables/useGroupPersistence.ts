@@ -401,6 +401,26 @@ const firstNonEmptyShareableIndex = (
   return idx === -1 ? 0 : idx
 }
 
+const serializeWorkspaces = (updatedAt: string): ShareableData['workspaces'] => {
+  const { heroes, skills } = useData()
+  const { workspaces } = useGroups()
+  const serializer = makeSerializer({ heroes: heroes.value, skills: skills.value })
+  const serializeWs = (mode: CatalogMode) => {
+    const ws = workspaces[mode]
+    return {
+      active_group_index: ws.currentGroupIndex,
+      active_team_index: ws.currentTeamIndex,
+      groups: ws.groups.map((g) => ({
+        id: g.id,
+        name: g.name,
+        updated_at: updatedAt,
+        teams: g.teams.map((t) => serializer.serializeLineup(t)),
+      })),
+    }
+  }
+  return { free: serializeWs('free'), inventory: serializeWs('inventory') }
+}
+
 // Build the v5 ShareableData blob from the current live state. Pure with
 // respect to the state refs it reads.
 //
@@ -411,7 +431,6 @@ const firstNonEmptyShareableIndex = (
 // doesn't drift ahead of what was actually persisted.
 const buildBlob = (bumpGen = true): ShareableData => {
   const { heroes, skills } = useData()
-  const { workspaces } = useGroups()
   const { ownedHeroes, ownedSkills } = useInventory()
 
   const serializer = makeSerializer({
@@ -421,19 +440,6 @@ const buildBlob = (bumpGen = true): ShareableData => {
   if (bumpGen) localGen += 1
 
   const now = new Date().toISOString()
-  const serializeWs = (mode: CatalogMode) => {
-    const ws = workspaces[mode]
-    return {
-      active_group_index: ws.currentGroupIndex,
-      active_team_index: ws.currentTeamIndex,
-      groups: ws.groups.map((g) => ({
-        id: g.id,
-        name: g.name,
-        updated_at: now,
-        teams: g.teams.map((t) => serializer.serializeLineup(t)),
-      })),
-    }
-  }
 
   return {
     v: 5,
@@ -442,10 +448,7 @@ const buildBlob = (bumpGen = true): ShareableData => {
     saved_at: now,
     inv_h: ownedHeroes.value.map((n) => serializer.toJpHero(n) ?? n),
     inv_s: ownedSkills.value.map((n) => serializer.toJpSkill(n) ?? n),
-    workspaces: {
-      free: serializeWs('free'),
-      inventory: serializeWs('inventory'),
-    },
+    workspaces: serializeWorkspaces(now),
   }
 }
 
@@ -964,6 +967,11 @@ const patchGroup = async (g: PushableGroup, sortOrder: number, mine: RunningSess
       recordCloudRow(g.id, result.row, contentHash)
       return 'next'
     case 'conflict':
+      // Another client wrote this very content (the other site, a sibling's push).
+      if (rowMatchesLocal(g, result.serverRow)) {
+        recordCloudRow(g.id, result.serverRow, contentHash)
+        return 'next'
+      }
       return haltOnConflict(g.id, result.serverRow)
     case 'deleted':
       // Another client deleted the row. With the content unchanged (this PATCH
@@ -1214,14 +1222,15 @@ const tryBootstrapCloudSync = async (): Promise<void> => {
   if (!userId || userId !== getSession()?.user.id) return // no user, or the ref is behind a sibling tab's sign-in
   running = { account: userId, session: currentSessionId() }
   agreedWithCloud = false
+  // Hydrate still-pristine workspaces first — setCloudSyncEnabled can
+  // re-bootstrap without LineupBuilder ever mounting.
+  restoreFromLocalStorage()
+  rebaseRestoredGroups(userId)
   if (!cloudSyncEnabled.value) {
     markBootstrapped() // remember so toggling sync back on doesn't re-prompt
     return
   }
 
-  // Hydrate still-pristine workspaces first — setCloudSyncEnabled can
-  // re-bootstrap without LineupBuilder ever mounting.
-  restoreFromLocalStorage()
   seedHeldGroups()
   if (tryFastPath(userId)) return
 
@@ -1729,6 +1738,35 @@ onSessionEvent((e) => {
 // still fills only untouched workspaces if this runs after a partial hydrate.
 let localRestoreAttempted = false
 
+// Content hashes of a restored save, by group: as stored, and as the page held it
+// right after. Healing, a key added since or a hero's new base makes them differ.
+let restoredHashes: { stored: Map<string, string>; live: Map<string, string> } | null = null
+
+const groupHashes = (blob: ShareableData): Map<string, string> =>
+  new Map(shareableGroupsInBlob(blob).flatMap((g) => (g.id ? [[g.id, groupContentHash(g.name, g.teams)]] : [])))
+
+// What a restore changed is no edit: without this every such group would upload,
+// and conflict with a device that did edit one. A group edited before the restore
+// does not match its stored hash, one edited after it not the live one: both upload.
+// Taken once, whether sync is on or not.
+const rebaseRestoredGroups = (userId: string): void => {
+  const hashes = restoredHashes
+  restoredHashes = null
+  if (!hashes) return
+  try {
+    const rows = parseCloudMeta(localStorage.getItem(cloudMetaKey(userId)))
+    if (!rows || [...hashes.stored].every(([id, hash]) => hash === hashes.live.get(id))) return
+    flushLocalAutosave() // the save too, in the form the meta is about to hash: the next load compares the two
+    for (const [id, meta] of Object.entries(rows)) {
+      const live = hashes.live.get(id)
+      if (live && meta.contentHash === hashes.stored.get(id)) meta.contentHash = live
+    }
+    localStorage.setItem(cloudMetaKey(userId), serializeCloudMeta(rows))
+  } catch {
+    /* swallow — quota / private browsing */
+  }
+}
+
 const restoreFromLocalStorage = (): boolean => {
   if (localRestoreAttempted) return false
   localRestoreAttempted = true
@@ -1782,6 +1820,7 @@ const restoreFromLocalStorage = (): boolean => {
   }
 
   if (report.length > 0) healingReport.value = Array.from(new Set(report))
+  if (applied) restoredHashes = { stored: groupHashes(v5), live: groupHashes({ v: 5, workspaces: serializeWorkspaces('') }) }
   return applied
 }
 
