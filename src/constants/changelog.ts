@@ -39,6 +39,17 @@ export const TAG_COLORS: Record<ChangelogTag, string> = {
 
 export const CHANGELOG: ChangelogVersion[] = [
   {
+    version: '0.5.20',
+    date: '2026-12-28',
+    entries: [
+      { tag: 'data', text: '足利義輝已在遊戲登場，補上他可選的兵學' },
+      { tag: 'data', text: '更正 33 位武將的 50 級屬性與部分武將的可選兵學；真柄直隆的槍術由 Ⅱ 改為 Ⅲ' },
+      { tag: 'data', text: '依官方公告更新戰法數值：樓岸一番、傲岸不遜、剛之武者、霸王右筆、新生、冷徹無情' },
+      { tag: 'feat', text: '已存的隊伍改為記住配點，會自動換成更正後的屬性，配點不變' },
+      { tag: 'fix', text: '另一台裝置已存了相同內容時，不再跳出編組衝突的視窗' },
+    ],
+  },
+  {
     version: '0.5.19',
     date: '2026-12-22',
     entries: [
